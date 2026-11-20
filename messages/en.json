@@ -891,7 +891,8 @@
       "dcf": "Evaluate the fair price of any stock using cash flows",
       "transcripts": "Read investor meetings in full",
       "explore": "Discover and explore companies by business type",
-      "watchlist": "Companies you're just watching, without a position"
+      "watchlist": "Companies you're just watching, without a position",
+      "carteira": "Tiago's companies, weights and the reasoning behind every move"
     },
     "compare": "Compare",
     "navigate": "Navigate",
@@ -900,7 +901,9 @@
     "watchlist": "Watchlist",
     "dcfShort": "DCF",
     "analytics": "Pulse",
-    "compound": "Compound Interest"
+    "compound": "Compound Interest",
+    "carteira": "Tiago's portfolio",
+    "carteiraShort": "Portfolio"
   },
   "login": {
     "title": "Sign in to BullValue",
@@ -2752,5 +2755,116 @@
       "invalidoText": "This link no longer works. If you want the company of the week, sign up again.",
       "ctaDemo": "See Apple without an account"
     }
+  },
+  "carteira": {
+    "metaTitle": "Tiago's portfolio",
+    "metaDescription": "The companies Tiago Costa has his own money in, the weight of each one and the reasoning behind every move.",
+    "eyebrowMembro": "Member access",
+    "eyebrowTapada": "Members only",
+    "title": "Tiago's portfolio",
+    "subtitle": "The companies I have my own money in, the weight of each one and the reasoning behind every buy and sell. Updated whenever I make a move.",
+    "stats": {
+      "posicoes": "Positions",
+      "ultima": "Last change",
+      "movimentosAno": "Moves in {ano}",
+      "maior": "Largest position",
+      "top3": "Top 3 weight"
+    },
+    "posicoes": {
+      "titulo": "Positions",
+      "subtitulo": "Weight of each position in the whole portfolio, as of the last change.",
+      "empresa": "Company",
+      "setor": "Sector",
+      "peso": "Weight",
+      "desde": "Since",
+      "etf": "ETF",
+      "semSetor": "N/A"
+    },
+    "setores": {
+      "titulo": "By sector",
+      "subtitulo": "Sum of the weights per sector.",
+      "etf": "Index ETF",
+      "outros": "No sector"
+    },
+    "movimentos": {
+      "titulo": "Moves",
+      "subtitulo": "Every buy and sell, with the reasoning.",
+      "vazio": "No moves yet.",
+      "tipos": {
+        "INICIO": "Starting point",
+        "ENTRADA": "New position",
+        "REFORCO": "Added",
+        "REDUCAO": "Trimmed",
+        "SAIDA": "Sold out"
+      },
+      "pesoEntrada": "{depois} of the portfolio",
+      "pesoSaida": "{antes} → 0%",
+      "porqueTapado": "Tiago's reasoning · {n} words",
+      "porqueTapadoSem": "Tiago's reasoning"
+    },
+    "tapada": {
+      "titulo": "The portfolio is locked",
+      "texto": "Members see all {n} positions, the weight of each one and the reasoning behind every move, written by me.",
+      "b1": "Every position and its weight",
+      "b2": "Every buy and sell, with the reasoning",
+      "b3": "A Discord alert whenever I make a move",
+      "b4": "BullValue PRO and the group chat included",
+      "preco": "€{preco}/month · {dias}-day free trial · cancel anytime",
+      "cta": "Unlock the portfolio",
+      "entrar": "Already a member? Sign in",
+      "soPro": "Your account only has BullValue PRO. The portfolio is part of the TCValue group.",
+      "ultimoMovimento": "Last move",
+      "fechado": "Locked"
+    },
+    "admin": {
+      "registar": "Log a move",
+      "verTapada": "View as non-member",
+      "verMembro": "Back to member view",
+      "aPreVer": "You are seeing the page as a non-member sees it."
+    },
+    "aviso": "This is Tiago Costa's personal portfolio, shared for educational purposes. It is not a recommendation to buy or sell nor investment advice: everyone has different goals, time horizon and risk tolerance, and investing can mean losing money."
+  },
+  "carteiraAdmin": {
+    "title": "Portfolio · log a move",
+    "subtitle": "The move shows up on /carteira right away. Discord alerts go out when you publish.",
+    "tipo": "Type",
+    "empresa": "Position",
+    "novaEmpresa": "New company ticker",
+    "nome": "Name",
+    "pesoDepois": "Weight after the move (%)",
+    "pesoAtual": "Current weight: {peso}",
+    "porque": "Reasoning",
+    "porqueAjuda": "Write it as you would explain it in the group: what changed, why now and what would make you change your mind.",
+    "feitoEm": "Trade date",
+    "enviarAvisos": "Send the Discord alerts",
+    "publicar": "Publish move",
+    "aPublicar": "Publishing…",
+    "preVisualizacao": "Discord preview",
+    "canalPublico": "Public channel · mentions @Portfolio alerts",
+    "canalPrivado": "Members channel",
+    "comoFica": "Portfolio after the move",
+    "semAlteracoes": "Pick the position and the weight to see the result.",
+    "estado": {
+      "ok": "Move published.",
+      "privado": "Alert sent to the members channel.",
+      "publico": "Public alert sent.",
+      "semWebhook": "No Discord webhook configured: the move was saved but no alert went out.",
+      "limite": "Today's public alert had already gone out: this one only went to the members channel.",
+      "falhou": "Discord rejected one of the alerts. The move was saved."
+    },
+    "erros": {
+      "tickerEmFalta": "Pick the position.",
+      "jaExiste": "That company is already in the portfolio: use Added.",
+      "naoExiste": "That position is not in the portfolio.",
+      "pesoInvalido": "The weight must be between 0 and 100%.",
+      "naoSobe": "An add must raise the weight.",
+      "naoDesce": "A trim must lower the weight.",
+      "ultimaPosicao": "You cannot sell the last position.",
+      "porqueCurto": "Write the reasoning (at least 20 characters).",
+      "data": "Invalid date.",
+      "geral": "Could not save. Try again."
+    },
+    "atual": "Current portfolio",
+    "voltar": "Open the portfolio page"
   }
 }

@@ -20,6 +20,7 @@ import {
   Zap,
   TrendingUp,
   Newspaper,
+  PieChart,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn, userInitials } from "@/lib/utils";
@@ -63,6 +64,7 @@ export function TopNav({
   const primary = [
     { href: "/dashboard", icon: LayoutDashboard, label: t("dashboard") },
     { href: "/explore", icon: SearchCode, label: t("explore") },
+    { href: "/carteira", icon: PieChart, label: t("carteira") },
     { href: "/mic", icon: Briefcase, label: t("mic") },
     // /portfolio e /macro fora do menu para já (pedido do Costa). As páginas
     // continuam a responder por URL — é só o menu que não as anuncia.
@@ -108,9 +110,9 @@ export function TopNav({
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={2} />
-                {href === "/mic" ? (
+                {href === "/mic" || href === "/carteira" ? (
                   <>
-                    <span className="hidden whitespace-nowrap xl:inline min-[1500px]:hidden">{t("micShort")}</span>
+                    <span className="hidden whitespace-nowrap xl:inline min-[1500px]:hidden">{href === "/mic" ? t("micShort") : t("carteiraShort")}</span>
                     <span className="hidden whitespace-nowrap min-[1500px]:inline">{label}</span>
                   </>
                 ) : <span className="hidden whitespace-nowrap xl:inline">{label}</span>}

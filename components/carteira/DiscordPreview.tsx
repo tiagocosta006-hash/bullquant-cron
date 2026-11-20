@@ -31,7 +31,8 @@ function Markdown({ texto }: { texto: string }) {
   )
 }
 
-export function DiscordPreview({ canal, mensagem, cargo }: { canal: string; mensagem: DiscordMensagem; cargo?: string }) {
+/** `cartao`: o endereço da pré-visualização do cartão que no Discord vai anexado (attachment://). */
+export function DiscordPreview({ canal, mensagem, cargo, cartao }: { canal: string; mensagem: DiscordMensagem; cargo?: string; cartao?: string }) {
   const hora = new Intl.DateTimeFormat("pt-PT", { hour: "2-digit", minute: "2-digit" }).format(new Date())
   return (
     <figure className="min-w-0">
@@ -54,23 +55,22 @@ export function DiscordPreview({ canal, mensagem, cargo }: { canal: string; mens
               <div key={i} className="mt-1.5 max-w-[520px] overflow-hidden rounded border-l-4 bg-[#2b2d31]" style={{ borderLeftColor: `#${e.color.toString(16).padStart(6, "0")}` }}>
                 <div className="flex gap-4 p-3 pr-4">
                   <div className="min-w-0 flex-1">
-                    {e.author && <p className="text-xs font-semibold text-white">{e.author.name}</p>}
-                    <p className="mt-1 font-semibold text-[#00a8fc]">{e.title}</p>
+                    <p className="font-semibold text-[#00a8fc]">{e.title}</p>
                     <p className="mt-1 text-sm"><Markdown texto={e.description} /></p>
                     <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                      {e.fields.map((f) => (
+                      {(e.fields ?? []).map((f) => (
                         <div key={f.name} className={f.inline ? "" : "col-span-2"}>
                           <p className="font-semibold text-white">{f.name}</p>
                           <p><Markdown texto={f.value} /></p>
                         </div>
                       ))}
                     </div>
+                    {e.image && cartao && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={cartao} alt="" className="mt-3 w-full rounded" />
+                    )}
                     <p className="mt-2 text-xs text-[#949ba4]">{e.footer.text}</p>
                   </div>
-                  {e.thumbnail && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={e.thumbnail.url} alt="" className="size-16 shrink-0 rounded bg-white/5 object-contain p-1" />
-                  )}
                 </div>
               </div>
             ))}

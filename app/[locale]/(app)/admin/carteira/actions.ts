@@ -6,6 +6,7 @@ import { getUser } from "@/lib/supabase/server"
 import { isPulseAdmin } from "@/lib/pulse/server"
 import { aplicarMovimento, type TipoMovimento } from "@/lib/carteira/pesos"
 import { enviarWebhook, mensagemPrivada, mensagemPublica, type MovimentoAviso } from "@/lib/carteira/discord"
+import { gerarCartao } from "@/lib/carteira/cartao"
 
 /**
  * Publica um movimento da Carteira do Tiago: grava, recalcula os pesos e
@@ -109,9 +110,17 @@ async function mandarAvisos(id: string, m: MovimentoAviso): Promise<string[]> {
   const publico = process.env.DISCORD_CARTEIRA_PUBLICO_WEBHOOK
   if (!privado && !publico) return ["semWebhook"]
 
+  // O cartão é um extra: se não se conseguir gerar, o aviso sai na mesma, só com texto.
+  const cartao = (dados: Parameters<typeof gerarCartao>[0]) =>
+    gerarCartao(dados).catch((erro) => {
+      console.warn("[carteira] cartão não gerado:", erro instanceof Error ? erro.message : erro)
+      return undefined
+    })
+
   const avisos: string[] = []
   if (privado) {
-    const ok = await enviarWebhook(privado, mensagemPrivada(m, { site, roleId: process.env.DISCORD_CARTEIRA_PRIVADO_ROLE_ID }))
+    const imagem = await cartao({ tapado: false, tipo: m.tipo, feitoEm: m.feitoEm, nome: m.nome, ticker: m.ticker, pesoAntes: m.pesoAntes, pesoDepois: m.pesoDepois, logo: m.logoUrl })
+    const ok = await enviarWebhook(privado, mensagemPrivada(m, { site, roleId: process.env.DISCORD_CARTEIRA_PRIVADO_ROLE_ID }), imagem)
     if (ok) await prisma.carteiraMovimento.update({ where: { id }, data: { avisoPrivadoEm: new Date() } })
     avisos.push(ok ? "privado" : "falhou")
   }
@@ -120,7 +129,8 @@ async function mandarAvisos(id: string, m: MovimentoAviso): Promise<string[]> {
     if (jaSaiuHoje > 0) {
       avisos.push("limite")
     } else {
-      const ok = await enviarWebhook(publico, mensagemPublica(m, { site, roleId: process.env.DISCORD_CARTEIRA_PUBLICO_ROLE_ID }))
+      const imagem = await cartao({ tapado: true, tipo: m.tipo, feitoEm: m.feitoEm })
+      const ok = await enviarWebhook(publico, mensagemPublica(m, { site, roleId: process.env.DISCORD_CARTEIRA_PUBLICO_ROLE_ID }), imagem)
       if (ok) await prisma.carteiraMovimento.update({ where: { id }, data: { avisoPublicoEm: new Date() } })
       avisos.push(ok ? "publico" : "falhou")
     }

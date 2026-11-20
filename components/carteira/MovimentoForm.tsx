@@ -149,8 +149,17 @@ export function MovimentoForm({ posicoes, site, hoje }: { posicoes: Posicao[]; s
           <h2 className="text-lg font-semibold">{t("preVisualizacao")}</h2>
           {aviso ? (
             <div className="mt-4 grid gap-4 2xl:grid-cols-2">
-              <DiscordPreview canal={t("canalPublico")} mensagem={mensagemPublica(aviso, { site, roleId: "alertas" })} cargo="Alertas da carteira" />
-              <DiscordPreview canal={t("canalPrivado")} mensagem={mensagemPrivada(aviso, { site })} />
+              <DiscordPreview
+                canal={t("canalPublico")}
+                mensagem={mensagemPublica(aviso, { site, roleId: "alertas" })}
+                cargo="Alertas da carteira"
+                cartao={`/api/carteira/cartao?${new URLSearchParams({ versao: "publico", tipo, data: feitoEm || hoje })}`}
+              />
+              <DiscordPreview
+                canal={t("canalPrivado")}
+                mensagem={mensagemPrivada(aviso, { site })}
+                cartao={`/api/carteira/cartao?${new URLSearchParams({ versao: "privado", tipo, data: feitoEm || hoje, ticker: aviso.ticker, nome: aviso.nome, antes: String(aviso.pesoAntes), depois: String(aviso.pesoDepois) })}`}
+              />
             </div>
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">{t("semAlteracoes")}</p>

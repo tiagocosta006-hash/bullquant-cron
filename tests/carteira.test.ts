@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { aplicarMovimento, formatarPeso, type PosicaoPeso } from "@/lib/carteira/pesos"
+import { aplicarMovimento, type PosicaoPeso } from "@/lib/carteira/pesos"
 import { mensagemPrivada, mensagemPublica } from "@/lib/carteira/discord"
 
 const base: PosicaoPeso[] = [
@@ -77,7 +77,8 @@ describe("avisos do Discord", () => {
     const msg = mensagemPrivada(mov, { site: "https://thebullvalue.com" })
     expect(msg.embeds[0].title).toContain("Meta Platforms (META)")
     expect(msg.embeds[0].description).toContain("preço caiu")
-    expect(msg.embeds[0].fields[0].value).toBe(`${formatarPeso(0.153)} → ${formatarPeso(0.169)}`)
+    expect(msg.embeds[0].image?.url).toBe("attachment://carteira.png")
+    expect(msg.attachments).toEqual([{ id: 0, filename: "carteira.png" }])
     expect(msg.content).toBeUndefined()
   })
 })

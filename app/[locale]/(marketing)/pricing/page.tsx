@@ -78,11 +78,11 @@ export default async function PricingPage({
         "url": BRAND.siteUrl,
         "offers": PLANO_IDS.map((id) => ({
           "@type": "Offer",
-          "name": id === "pro" ? "BullValue PRO" : "BullValue PRO + Comunidade",
+          "name": id === "pro" ? "BullValue PRO" : id === "semestral" ? "BullValue PRO + Comunidade (semestral)" : "BullValue PRO + Comunidade",
           "price": String(PLANOS[id].preco),
           "priceCurrency": "EUR",
           "availability": "https://schema.org/InStock",
-          "billingIncrement": "P1M",
+          "billingIncrement": PLANOS[id].meses === 6 ? "P6M" : "P1M",
         })),
         "description": `Análise fundamental de ações com 10 anos de dados da SEC, calculadora DCF integrada e Analista IA. Em português.`,
       },

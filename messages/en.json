@@ -940,7 +940,10 @@
     "planPrice": "€{preco} per month, taxes included",
     "choosePlan": "Choose your plan",
     "planPriceTrial": "{dias} days free, then €{preco} per month, taxes included",
-    "marketingOptIn": "I want to receive «Company of the week» and BullValue news by email (optional; leave whenever you want)."
+    "marketingOptIn": "I want to receive «Company of the week» and BullValue news by email (optional; leave whenever you want).",
+    "planPriceSemestral": "€{preco} every 6 months, taxes included",
+    "planPriceTrialSemestral": "{dias} days free, then €{preco} every 6 months, taxes included",
+    "porSemestre": "/6 months"
   },
   "forgotPassword": {
     "title": "Reset Password",
@@ -1874,7 +1877,7 @@
         },
         {
           "q": "Does the subscription renew automatically?",
-          "a": "Yes: it renews every month until you cancel. You manage and cancel it in your Whop account, at any time."
+          "a": "Yes: it renews at the end of each period (every month, or every 6 months on the 6-month plan) until you cancel. You manage and cancel it in your Whop account, at any time."
         },
         {
           "q": "Is my financial data safe?",
@@ -1903,7 +1906,9 @@
       "startComunidade": "Try {dias} days free",
       "active": "Your current plan",
       "upgradeNote": "You already have BullValue PRO. After joining the community, cancel PRO in your Whop account so you don't pay for both.",
-      "billingTrial": "The first {dias} days are free: cancel before then and you pay nothing. After that, €{preco} per month, taxes included, renewing automatically until you cancel in your Whop account."
+      "billingTrial": "The first {dias} days are free: cancel before then and you pay nothing. After that, €{preco} per month, taxes included, renewing automatically until you cancel in your Whop account.",
+      "billingSemestral": "€{preco} every 6 months, taxes included. Renews automatically every 6 months until you cancel, at any time, in your Whop account.",
+      "billingTrialSemestral": "The first {dias} days are free: cancel before and you pay nothing. Then €{preco} every 6 months, taxes included, renewing automatically every 6 months until you cancel in your Whop account."
     },
     "plans": {
       "pro": {
@@ -1921,14 +1926,26 @@
       "comunidade": {
         "name": "PRO + Community",
         "badge": "Most complete",
-        "description": "The platform and the TCValue Group community.",
+        "description": "The platform, Tiago's portfolio and the TCValue group.",
         "features": [
           "Everything in BullValue PRO",
-          "TCValue Group community on Discord",
-          "Business dossiers on listed companies",
-          "Weekly market notes",
-          "Private channels, with questions answered by Tiago",
-          "Exclusive events and content"
+          "Tiago's portfolio: positions and the weight of each",
+          "The reasoning behind every buy and sell, from Tiago",
+          "A Discord alert whenever Tiago makes a move",
+          "Private Discord chat, with questions answered by Tiago"
+        ],
+        "trial": "{dias} days free"
+      },
+      "semestral": {
+        "name": "PRO + Community · 6 months",
+        "badge": "Most complete",
+        "description": "Same as monthly, billed every 6 months.",
+        "features": [
+          "Everything in BullValue PRO",
+          "Tiago's portfolio: positions and the weight of each",
+          "The reasoning behind every buy and sell, from Tiago",
+          "A Discord alert whenever Tiago makes a move",
+          "Private Discord chat, with questions answered by Tiago"
         ],
         "trial": "{dias} days free"
       }
@@ -1943,6 +1960,17 @@
         "Explore, comparison and earnings calendar",
         "E-mail support"
       ]
+    },
+    "periodo": {
+      "mes": "per month",
+      "semestre": "every 6 months"
+    },
+    "toggle": {
+      "label": "Billing period",
+      "mensal": "Monthly",
+      "semestral": "6 months",
+      "poupanca": "−{desconto}%",
+      "porMes": "≈ €{preco} per month"
     }
   },
   "explore": {

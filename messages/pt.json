@@ -940,7 +940,10 @@
     "planPrice": "{preco} € por mês, impostos incluídos",
     "choosePlan": "Escolhe o plano",
     "planPriceTrial": "{dias} dias grátis, depois {preco} € por mês, impostos incluídos",
-    "marketingOptIn": "Quero receber «A empresa da semana» e novidades da BullValue por e-mail (opcional; sais quando quiseres)."
+    "marketingOptIn": "Quero receber «A empresa da semana» e novidades da BullValue por e-mail (opcional; sais quando quiseres).",
+    "planPriceSemestral": "{preco} € a cada 6 meses, impostos incluídos",
+    "planPriceTrialSemestral": "{dias} dias grátis, depois {preco} € a cada 6 meses, impostos incluídos",
+    "porSemestre": "/6 meses"
   },
   "forgotPassword": {
     "title": "Recuperar Password",
@@ -1874,7 +1877,7 @@
         },
         {
           "q": "A subscrição renova automaticamente?",
-          "a": "Sim: renova todos os meses até cancelares. Geres e cancelas na tua conta Whop, a qualquer momento."
+          "a": "Sim: renova no fim de cada período (todos os meses, ou de 6 em 6 meses no semestral) até cancelares. Geres e cancelas na tua conta Whop, a qualquer momento."
         },
         {
           "q": "Os meus dados financeiros estão seguros?",
@@ -1903,7 +1906,9 @@
       "startComunidade": "Experimentar {dias} dias grátis",
       "active": "O teu plano atual",
       "upgradeNote": "Já tens o BullValue PRO. Depois de entrares na comunidade, cancela o PRO na tua conta Whop para não pagares os dois.",
-      "billingTrial": "Os primeiros {dias} dias são grátis: se cancelares antes, não pagas nada. Depois, {preco} € por mês, impostos incluídos, com renovação automática até cancelares na tua conta Whop."
+      "billingTrial": "Os primeiros {dias} dias são grátis: se cancelares antes, não pagas nada. Depois, {preco} € por mês, impostos incluídos, com renovação automática até cancelares na tua conta Whop.",
+      "billingSemestral": "{preco} € a cada 6 meses, impostos incluídos. Renova automaticamente de 6 em 6 meses até cancelares, a qualquer momento, na tua conta Whop.",
+      "billingTrialSemestral": "Os primeiros {dias} dias são grátis: se cancelares antes, não pagas nada. Depois, {preco} € a cada 6 meses, impostos incluídos, com renovação automática de 6 em 6 meses até cancelares na tua conta Whop."
     },
     "plans": {
       "pro": {
@@ -1921,14 +1926,26 @@
       "comunidade": {
         "name": "PRO + Comunidade",
         "badge": "Mais completo",
-        "description": "A plataforma e a comunidade TCValue Group.",
+        "description": "A plataforma, a carteira do Tiago e o grupo TCValue.",
         "features": [
           "Tudo o que está no BullValue PRO",
-          "Comunidade TCValue Group no Discord",
-          "Dossiers de negócio de empresas cotadas",
-          "Notas de mercado semanais",
-          "Canais fechados, com dúvidas respondidas pelo Tiago",
-          "Eventos e conteúdos exclusivos"
+          "A carteira do Tiago: posições e peso de cada uma",
+          "O porquê de cada compra e venda, explicado pelo Tiago",
+          "Aviso no Discord sempre que o Tiago mexe na carteira",
+          "Chat privado no Discord, com dúvidas respondidas pelo Tiago"
+        ],
+        "trial": "{dias} dias grátis"
+      },
+      "semestral": {
+        "name": "PRO + Comunidade · Semestral",
+        "badge": "Mais completo",
+        "description": "O mesmo que o mensal, pago de 6 em 6 meses.",
+        "features": [
+          "Tudo o que está no BullValue PRO",
+          "A carteira do Tiago: posições e peso de cada uma",
+          "O porquê de cada compra e venda, explicado pelo Tiago",
+          "Aviso no Discord sempre que o Tiago mexe na carteira",
+          "Chat privado no Discord, com dúvidas respondidas pelo Tiago"
         ],
         "trial": "{dias} dias grátis"
       }
@@ -1943,6 +1960,17 @@
         "Explorar, comparador e calendário de resultados",
         "Apoio por e-mail"
       ]
+    },
+    "periodo": {
+      "mes": "por mês",
+      "semestre": "a cada 6 meses"
+    },
+    "toggle": {
+      "label": "Período de pagamento",
+      "mensal": "Mensal",
+      "semestral": "Semestral",
+      "poupanca": "−{desconto}%",
+      "porMes": "≈ {preco} € por mês"
     }
   },
   "explore": {

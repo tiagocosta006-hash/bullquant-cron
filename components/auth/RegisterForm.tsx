@@ -74,7 +74,7 @@ export function RegisterForm({
                 </span>
               </span>
               <span className="text-right">
-                <span className="block whitespace-nowrap text-sm font-bold">{precoTexto(PLANOS[id].preco, locale)} €</span>
+                <span className="block whitespace-nowrap text-sm font-bold">{precoTexto(PLANOS[id].preco, locale)} €{PLANOS[id].meses === 6 && <span className="font-medium text-muted-foreground"> {t("porSemestre")}</span>}</span>
                 {PLANOS[id].diasGratis && (
                   <span className="block whitespace-nowrap text-xs font-semibold text-primary">{tPlanos(`${id}.trial`, { dias: PLANOS[id].diasGratis })}</span>
                 )}
@@ -83,9 +83,13 @@ export function RegisterForm({
           ))}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {PLANOS[plano].diasGratis
-            ? t("planPriceTrial", { preco: precoTexto(PLANOS[plano].preco, locale), dias: PLANOS[plano].diasGratis })
-            : t("planPrice", { preco: precoTexto(PLANOS[plano].preco, locale) })}{" "}
+          {(() => {
+            const preco = precoTexto(PLANOS[plano].preco, locale)
+            const dias = PLANOS[plano].diasGratis
+            const semestral = PLANOS[plano].meses === 6
+            if (dias) return t(semestral ? "planPriceTrialSemestral" : "planPriceTrial", { preco, dias })
+            return t(semestral ? "planPriceSemestral" : "planPrice", { preco })
+          })()}{" "}
           · {t("planNote")}
         </p>
       </fieldset>

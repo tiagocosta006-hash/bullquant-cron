@@ -12,6 +12,7 @@ import { sendWelcomeEmail, sendPasswordResetEmail, sendConfirmationEmail, isEmai
 import { prisma } from '@/lib/prisma'
 import { resgatarPagamentoWhop, criarCheckoutWhop } from '@/lib/whop'
 import { lerPlano, type PlanoId } from '@/lib/planos'
+import { lerDestino, caminhoDestino, redirectPermitido, type Destino } from '@/lib/membros/destino'
 import { VERSOES } from '@/lib/legal/config'
 import { recordServerEvent } from '@/lib/pulse/server'
 
@@ -39,8 +40,8 @@ function normalizeEmail(raw: unknown) {
 export async function login(formData: FormData) {
   const supabase = await createClient()
   const email = normalizeEmail(formData.get('email'))
-  const requested = formData.get('redirect')
-  const mic = requested === '/mic' || requested === '/en/mic' ? requested : null
+  // /mic e as páginas da plataforma TCValue (/membros…): lista fechada em lib/membros/destino.ts.
+  const pedido = redirectPermitido(formData.get('redirect'))
   const data = {
     email,
     password: formData.get('password') as string,
@@ -53,9 +54,9 @@ export async function login(formData: FormData) {
     if ((error.message || '').toLowerCase().includes('email not confirmed')) {
       redirect(`/verify-email?email=${encodeURIComponent(email)}&unconfirmed=1`)
     }
-    const loginPath = mic === '/en/mic' ? '/en/login' : '/login'
+    const loginPath = pedido?.startsWith('/en/') ? '/en/login' : '/login'
     const query = new URLSearchParams({ error: translateError(error), email })
-    if (mic) query.set('redirect', mic)
+    if (pedido) query.set('redirect', pedido)
     redirect(`${loginPath}?${query}`)
   }
 
@@ -83,7 +84,9 @@ export async function login(formData: FormData) {
   const conta = sessao?.user ? await prisma.user.findUnique({ where: { id: sessao.user.id }, select: { plan: true } }).catch(() => null) : null
 
   revalidatePath('/', 'layout')
-  redirect(mic ?? (conta && conta.plan !== 'PRO' ? '/pricing' : '/dashboard'))
+  // Quem pediu uma página (MIC ou TCValue) vai para lá, tenha ou não PRO: a
+  // própria página mostra a vista fechada e o caminho para subscrever.
+  redirect(pedido ?? (conta && conta.plan !== 'PRO' ? '/pricing' : '/dashboard'))
 }
 
 // URL base da app (sem barra final): preferimos o host real do pedido
@@ -108,7 +111,7 @@ function consentimentoImediato() {
  * escolhido, já ligado a ela (ver criarCheckoutWhop, que cai para o link
  * direto do plano com o email bloqueado se a API da Whop falhar).
  */
-async function seguirParaCheckout(plano: PlanoId, userId: string, email: string, siteUrl: string) {
+async function seguirParaCheckout(plano: PlanoId, userId: string, email: string, siteUrl: string, destino: Destino | null = null) {
   const locale = await getLocale()
   const url = await criarCheckoutWhop({
     plano,
@@ -117,6 +120,7 @@ async function seguirParaCheckout(plano: PlanoId, userId: string, email: string,
     siteUrl,
     consentimento: consentimentoImediato(),
     prefixo: locale === 'pt' ? '' : `/${locale}`,
+    destino,
   })
   redirect(url)
 }
@@ -127,11 +131,14 @@ export async function signup(formData: FormData) {
   const confirmPassword = formData.get('confirmPassword') as string
   const name = ((formData.get('name') as string) || '').trim()
   const plano = lerPlano(formData.get('plano'))
+  // Vindo da landing do Tiago: no fim vai para a plataforma TCValue, não para o dashboard.
+  const destino = lerDestino(formData.get('destino'))
+  const depois = caminhoDestino(destino)
 
   // Devolve email + nome para o form não perder o que já foi escrito.
   // Códigos conhecidos (passwordMismatch, emailInUse) são traduzidos no client.
   const registerError = (msg: string) =>
-    redirect(`/register?error=${encodeURIComponent(msg)}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`)
+    redirect(`/register?error=${encodeURIComponent(msg)}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}${destino ? `&destino=${destino}&plano=${plano}` : ''}`)
 
   if (!password || password !== confirmPassword) {
     registerError('passwordMismatch')
@@ -146,7 +153,7 @@ export async function signup(formData: FormData) {
   const siteUrl = await getSiteUrl()
   let resgatado = false
   // welcome=1 diz ao callback para enviar as boas-vindas só DEPOIS de confirmar.
-  const redirectTo = `${siteUrl}/auth/callback?next=/dashboard&welcome=1`
+  const redirectTo = `${siteUrl}/auth/callback?next=${depois}&welcome=1`
 
   // ── Via com marca própria: cria o user e gera o link, enviado via Resend ──
   if (isEmailEnabled()) {
@@ -201,7 +208,7 @@ export async function signup(formData: FormData) {
     // Construímos o link manualmente para forçar o envio do token por Query String (?token_hash=)
     // Se usássemos o action_link gerado pelo Supabase, ele redirecionaria com o token num Hash Fragment (#access_token=)
     // e o Next.js (SSR) não conseguiria ler os dados, gerando o erro "Missing token".
-    const confirmationLink = `${siteUrl}/auth/callback?token_hash=${linkData?.properties?.hashed_token}&type=signup&next=/dashboard&welcome=1`
+    const confirmationLink = `${siteUrl}/auth/callback?token_hash=${linkData?.properties?.hashed_token}&type=signup&next=${depois}&welcome=1`
     const sendResult = await sendConfirmationEmail(email, name || 'Investidor', confirmationLink)
     if (sendResult && 'error' in sendResult && sendResult.error) {
       console.error('[Signup] Erro ao enviar email de confirmação via Resend:', sendResult.error)
@@ -211,7 +218,7 @@ export async function signup(formData: FormData) {
     revalidatePath('/', 'layout')
     // Quem já tinha pago na loja da Whop ficou PRO no resgate acima: não se
     // abre outro checkout (pagaria duas vezes).
-    if (linkData?.user && !resgatado) await seguirParaCheckout(plano, linkData.user.id, email, siteUrl)
+    if (linkData?.user && !resgatado) await seguirParaCheckout(plano, linkData.user.id, email, siteUrl, destino)
     redirect(`/verify-email?email=${encodeURIComponent(email)}`)
   }
 
@@ -254,8 +261,8 @@ export async function signup(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  if (data.user && !resgatado) await seguirParaCheckout(plano, data.user.id, email, siteUrl)
-  redirect(data.session ? (resgatado ? '/dashboard' : '/pricing') : `/verify-email?email=${encodeURIComponent(email)}`)
+  if (data.user && !resgatado) await seguirParaCheckout(plano, data.user.id, email, siteUrl, destino)
+  redirect(data.session ? (resgatado ? depois : '/pricing') : `/verify-email?email=${encodeURIComponent(email)}`)
 }
 
 // Reenvia o email de confirmação de registo (via Resend se ativo, senão via Supabase).

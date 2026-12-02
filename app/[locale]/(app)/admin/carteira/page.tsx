@@ -28,7 +28,7 @@ export default async function AdminCarteiraPage() {
           <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <Link href="/carteira" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring">
+        <Link href="/membros/carteira" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring">
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t("voltar")}
         </Link>

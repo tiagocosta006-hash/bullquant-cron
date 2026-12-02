@@ -965,3 +965,76 @@ enum CarteiraMovimentoTipo {
 
   @@map("carteira_movimento_tipo")
 }
+
+// ── ÁREA DE MEMBROS (TC Group) ─────────────────
+/// Conteúdo só para membros: vídeos (YouTube NÃO LISTADO) e análises de empresas.
+/// O `youtubeId`, o `corpo` e o `ficheiroUrl` nunca saem do servidor para quem
+/// não é membro (ver lib/membros/dados.ts).
+model MembroConteudo {
+  id             String             @id @default(cuid())
+  tipo           MembroConteudoTipo
+  titulo         String
+  /// Uma ou duas frases. É a única parte que a vista tapada mostra.
+  resumo         String             @db.Text
+  /// Texto da análise (Markdown simples: ##, listas, **negrito**, links).
+  corpo          String?            @db.Text
+  /// ID de um vídeo não listado do YouTube (11 caracteres).
+  youtubeId      String?
+  /// PDF ou documento externo (Drive, R2...). Opcional.
+  ficheiroUrl    String?
+  /// Série a que pertence (ex.: "Mercado na Estrada"). Cada série é uma fila e tem página própria.
+  serieId        String?
+  serie          MembroSerie?       @relation(fields: [serieId], references: [id], onDelete: SetNull)
+  /// Número do episódio dentro da série (1, 2, 3…). O "Episódio 0" é 0.
+  episodio       Int?
+  /// Áudio de um podcast sem vídeo (https). Com vídeo, usa-se o youtubeId.
+  audioUrl       String?
+  /// Duração em segundos (mostrada nas capas: "7 min").
+  duracaoSeg     Int?
+  /// Capa própria (https). Sem ela, usa-se a miniatura do YouTube.
+  capaUrl        String?
+  /// Já é público (ex.: vídeo público do canal do YouTube): toda a gente o vê,
+  /// mesmo sem ser membro. Os ficheiros (PDF) continuam só para membros.
+  publico        Boolean            @default(false)
+  /// Empresa a que diz respeito (liga à página /stock/TICKER). Opcional.
+  ticker         String?
+  publicadoEm    DateTime           @default(now())
+  criadoEm       DateTime           @default(now())
+  atualizadoEm   DateTime           @updatedAt
+  /// Aviso no canal privado do Discord: null = não enviado.
+  avisoPrivadoEm DateTime?
+
+  @@index([tipo, publicadoEm])
+  @@index([ticker])
+  @@index([serieId, episodio])
+  @@map("membro_conteudos")
+}
+
+enum MembroConteudoTipo {
+  VIDEO
+  PODCAST
+  ANALISE
+  /// Dossiê de uma empresa (PDF), ligado ao ticker.
+  DOSSIE
+
+  @@map("membro_conteudo_tipo")
+}
+
+/// Uma série da área de membros (ex.: "Mercado na Estrada", "Lives").
+/// Na página inicial cada série é uma fila; tem página própria com os episódios por ordem.
+model MembroSerie {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  titulo       String
+  descricao    String   @db.Text
+  /// Capa 16:9 (https). Sem ela, usa-se a miniatura do primeiro episódio.
+  capaUrl      String?
+  /// Ordem das filas na página inicial (menor primeiro).
+  ordem        Int      @default(0)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  conteudos MembroConteudo[]
+
+  @@map("membro_series")
+}

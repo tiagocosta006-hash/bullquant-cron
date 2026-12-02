@@ -15,6 +15,7 @@ import {
   TrendingUp,
   Newspaper,
   PieChart,
+  Clapperboard,
 } from "lucide-react";
 import {
   CommandDialog,
@@ -107,7 +108,8 @@ export function CommandMenu({
     { href: "/explore", icon: SearchCode, label: t("explore") },
     { href: "/compare", icon: GitCompareArrows, label: t("compare") },
     // /portfolio fora da navegação para já — ver TopNav.
-    { href: "/carteira", icon: PieChart, label: t("carteira") },
+    { href: "/membros", icon: Clapperboard, label: t("membros") },
+    { href: "/membros/carteira", icon: PieChart, label: t("carteira") },
     { href: "/mic", icon: Briefcase, label: t("mic") },
     { href: "/watchlist", icon: Star, label: t("watchlist") },
     { href: "/calendar", icon: CalendarDays, label: t("calendar") },

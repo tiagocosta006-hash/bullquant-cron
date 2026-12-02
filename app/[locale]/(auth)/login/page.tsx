@@ -3,6 +3,8 @@ import { login, devLogin } from '../actions'
 import { SubmitButton } from '@/components/auth/SubmitButton'
 import { Input } from '@/components/ui/input'
 import { getTranslations } from 'next-intl/server'
+import { redirectPermitido } from '@/lib/membros/destino'
+import { EntradaTCValue } from '@/components/tcvalue/EntradaTCValue'
 
 // Botão de login dev: só em localhost (NODE_ENV=development) e com as
 // credenciais DEV_LOGIN_* configuradas no .env.local.
@@ -17,12 +19,15 @@ export default async function LoginPage({
   searchParams: Promise<{ message?: string; error?: string; email?: string; redirect?: string }>
 }) {
   const resolvedParams = await searchParams
-  const mic = resolvedParams.redirect === "/mic" || resolvedParams.redirect === "/en/mic"
+  const pedido = redirectPermitido(resolvedParams.redirect)
+  const mic = pedido === "/mic" || pedido === "/en/mic"
+  const tcvalue = !!pedido && !mic
   const micText = await getTranslations("mic")
   const t = await getTranslations('login')
 
   return (
     <div className="flex flex-col">
+      {tcvalue && <EntradaTCValue modo="login" />}
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">
         <h2 className="text-center text-3xl font-extrabold tracking-tight text-foreground">
           {mic ? micText('loginTitle') : t('title')}
@@ -34,7 +39,7 @@ export default async function LoginPage({
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-sm">
         <form className="space-y-6" action={login}>
-          {mic && <input type="hidden" name="redirect" value={resolvedParams.redirect} />}
+          {pedido && <input type="hidden" name="redirect" value={pedido} />}
           <div>
             <label htmlFor="email" className="block text-sm font-medium leading-6 text-foreground mb-2">
               {t('emailLabel')}
@@ -104,7 +109,7 @@ export default async function LoginPage({
 
         <p className="mt-10 text-center text-sm text-muted-foreground">
           {t('noAccount')}{' '}
-          <Link href="/register" className="font-semibold leading-6 text-primary hover:text-primary/80">
+          <Link href={tcvalue ? { pathname: "/register", query: { plano: "comunidade", destino: "membros" } } : "/register"} className="font-semibold leading-6 text-primary hover:text-primary/80">
             {t('registerLink')}
           </Link>
         </p>

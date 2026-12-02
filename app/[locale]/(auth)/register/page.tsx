@@ -1,17 +1,21 @@
 import { getTranslations } from 'next-intl/server'
 import { RegisterForm } from '@/components/auth/RegisterForm'
 import { lerPlano } from '@/lib/planos'
+import { lerDestino } from '@/lib/membros/destino'
+import { EntradaTCValue } from '@/components/tcvalue/EntradaTCValue'
 
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string; error?: string; email?: string; name?: string; plano?: string }>
+  searchParams: Promise<{ message?: string; error?: string; email?: string; name?: string; plano?: string; destino?: string }>
 }) {
   const resolvedParams = await searchParams
   const t = await getTranslations('register')
+  const destino = lerDestino(resolvedParams.destino)
 
   return (
     <div className="flex flex-col">
+      {destino && <EntradaTCValue modo="registo" />}
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">
         <h2 className="text-center text-3xl font-extrabold tracking-tight text-foreground">
           {t('title')}
@@ -34,6 +38,7 @@ export default async function RegisterPage({
           defaultEmail={resolvedParams.email}
           defaultName={resolvedParams.name}
           defaultPlano={lerPlano(resolvedParams.plano)}
+          destino={destino}
         />
       </div>
     </div>

@@ -77,8 +77,9 @@ export async function CarteiraFechada({
                 </li>
               ))}
             </ul>
+            {/* Dentro da plataforma TCValue: entrar no grupo sem passar pelos preços da BullValue. */}
             <Link
-              href="/pricing"
+              href={sessao ? "/membros#entrar" : { pathname: "/register", query: { plano: "comunidade", destino: "membros" } }}
               className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-ring"
             >
               <Lock className="size-4" aria-hidden="true" />
@@ -89,7 +90,7 @@ export async function CarteiraFechada({
             </p>
             {!sessao && (
               <Link
-                href={{ pathname: "/login", query: { redirect: "/carteira" } }}
+                href={{ pathname: "/login", query: { redirect: "/membros/carteira" } }}
                 className="mt-3 inline-block rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {t("tapada.entrar")}

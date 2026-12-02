@@ -99,7 +99,7 @@ export async function publicarMovimento(_prev: EstadoMovimento, form: FormData):
   const avisos: string[] = ["ok"]
   if (avisar) avisos.push(...(await mandarAvisos(movimentoId, { tipo, ticker, nome, pesoAntes: r.pesoAntes, pesoDepois: r.pesoDepois, porque, feitoEm, logoUrl: empresa?.logoUrl })))
 
-  revalidatePath("/[locale]/carteira", "page")
+  revalidatePath("/[locale]/membros/carteira", "page")
   revalidatePath("/[locale]/admin/carteira", "page")
   return { ok: true, avisos }
 }

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { criarCheckoutWhop } from "@/lib/whop";
 import { VERSOES } from "@/lib/legal/config";
 import { PLANOS, lerPlano } from "@/lib/planos";
+import { lerDestino, caminhoDestino } from "@/lib/membros/destino";
 
 /**
  * Abre o checkout da Whop para a conta com sessão iniciada.
@@ -50,7 +51,8 @@ export async function POST(request: Request) {
   // Com PRO só se pode subir do PRO para a comunidade; o resto já está pago.
   const plano = lerPlano(form?.get("plano"));
   const temComunidade = conta.whopProductId === PLANOS.comunidade.whopProduto;
-  if (conta.plan === "PRO" && (plano === "pro" || temComunidade)) return ir("/dashboard");
+  const destino = lerDestino(form?.get("destino"));
+  if (conta.plan === "PRO" && (plano === "pro" || temComunidade)) return ir(caminhoDestino(destino));
 
   if (form?.get("imediato") !== "on") return ir("/pricing?erro=consentimento");
 
@@ -61,6 +63,7 @@ export async function POST(request: Request) {
     siteUrl,
     consentimento: `imediato;termos=${VERSOES.termos};em=${new Date().toISOString()}`,
     prefixo,
+    destino,
   });
   return NextResponse.redirect(url, 303);
 }

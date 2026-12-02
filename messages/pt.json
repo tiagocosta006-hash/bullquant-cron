@@ -903,7 +903,9 @@
     "analytics": "Pulse",
     "compound": "Juro Composto",
     "carteira": "Carteira do Tiago",
-    "carteiraShort": "Carteira"
+    "carteiraShort": "Carteira",
+    "membros": "TCValue Group",
+    "membrosShort": "Membros"
   },
   "login": {
     "title": "Entrar no BullValue",
@@ -2894,5 +2896,253 @@
     },
     "atual": "Carteira atual",
     "voltar": "Ver a página da carteira"
+  },
+  "membros": {
+    "metaTitle": "TCValue Group · Área de membros",
+    "metaDescription": "Os vídeos, as análises de empresas e a carteira do Tiago Costa, num só sítio, para os membros do grupo.",
+    "title": "TCValue Group",
+    "subtitle": "Os meus vídeos, as minhas análises de empresas e a minha carteira, num só sítio.",
+    "eyebrowMembro": "Membro do grupo",
+    "eyebrowTapada": "Só para membros",
+    "vazio": "Ainda não há nada publicado. Os primeiros vídeos e análises aparecem aqui.",
+    "verTodos": "Ver tudo",
+    "aviso": "Conteúdo educativo. Não é aconselhamento financeiro nem recomendação de compra ou venda. O Tiago pode ter posições nas empresas de que fala.",
+    "fechadoCurto": "Só para membros",
+    "verEmpresa": "ver na BullValue",
+    "anterior": "Anteriores",
+    "seguinte": "Seguintes",
+    "tipos": {
+      "VIDEO": "Vídeo",
+      "ANALISE": "Análise",
+      "PODCAST": "Podcast",
+      "DOSSIE": "Dossiê"
+    },
+    "admin": {
+      "publicar": "Publicar",
+      "editar": "Editar"
+    },
+    "destaque": {
+      "novo": "{tipo} novo",
+      "ver": "Ver agora",
+      "ler": "Ler a análise",
+      "desbloquear": "Desbloquear",
+      "carteira": "A carteira"
+    },
+    "filas": {
+      "novidades": "Novidades",
+      "analises": "Análises e dossiês de empresas",
+      "videos": "Vídeos e lives",
+      "mais": "Mais para ver",
+      "series": "As nossas séries",
+      "podcasts": "Podcasts",
+      "canal": "Grátis no canal do YouTube"
+    },
+    "carteira": {
+      "titulo": "A minha carteira",
+      "texto": "{n} posições · última atualização a {data}"
+    },
+    "videos": {
+      "titulo": "Vídeos",
+      "subtitulo": "Lives e vídeos só para o grupo.",
+      "vazio": "Ainda não há vídeos para membros."
+    },
+    "analises": {
+      "titulo": "Análises e dossiês",
+      "subtitulo": "As minhas teses, as atualizações depois dos resultados e os dossiês de cada empresa.",
+      "vazio": "Ainda não há análises publicadas."
+    },
+    "fechado": {
+      "titulo": "Isto é para os membros do grupo",
+      "texto": "Os membros veem os vídeos, leem as análises e acompanham a carteira, tudo aqui na BullValue.",
+      "soPro": "A tua conta tem só o BullValue PRO. Os vídeos, as análises e a carteira fazem parte do grupo TCValue.",
+      "b1": "Lives e vídeos só para o grupo",
+      "b2": "As minhas análises de empresas, quando as faço",
+      "b3": "A minha carteira, com o porquê de cada movimento",
+      "b4": "BullValue PRO e o chat do grupo incluídos",
+      "cta": "Entrar no grupo",
+      "preco": "{preco} €/mês · {dias} dias grátis · cancelas quando quiseres",
+      "entrar": "Já és membro? Entra"
+    },
+    "ficheiro": {
+      "titulo": "Documento da análise",
+      "texto": "Abre noutro separador."
+    },
+    "empresa": {
+      "titulo": "O Tiago tem {n, plural, one {# conteúdo} other {# conteúdos}} sobre {ticker} para os membros",
+      "ultimo": "O mais recente: {titulo}"
+    },
+    "bemvindo": {
+      "titulo": "Bem-vindo ao TCValue Group",
+      "texto": "Já tens acesso a tudo: vídeos, análises e a carteira. Entra também no Discord do grupo.",
+      "discord": "Entrar no Discord"
+    },
+    "episodio": "Ep. {n}",
+    "verSerie": "Ver a série",
+    "ouvir": "Ouvir o episódio",
+    "proximoEpisodio": "Próximo episódio",
+    "serie": {
+      "rotulo": "Série",
+      "episodios": "{n, plural, one {# episódio} other {# episódios}}",
+      "comecar": "Começar a ver",
+      "lista": "Episódios"
+    },
+    "podcasts": {
+      "titulo": "Podcasts",
+      "subtitulo": "Conversas e reflexões sobre os mercados, para ouvir onde estiveres.",
+      "vazio": "Ainda não há podcasts."
+    },
+    "voltarInicio": "Início",
+    "abrirCanal": "Abrir o canal"
+  },
+  "membrosAdmin": {
+    "title": "Publicar para os membros",
+    "titleEditar": "Editar conteúdo",
+    "subtitle": "Vídeos não listados do YouTube e análises de empresas. Só os membros do grupo os veem.",
+    "voltar": "Ver a área de membros",
+    "publicar": "Publicar",
+    "guardar": "Guardar alterações",
+    "cancelar": "Cancelar",
+    "verPublicado": "Ver",
+    "tipos": {
+      "VIDEO": "Vídeo",
+      "ANALISE": "Análise",
+      "PODCAST": "Podcast",
+      "DOSSIE": "Dossiê"
+    },
+    "campos": {
+      "tipo": "O que vais publicar",
+      "titulo": "Título",
+      "resumo": "Resumo",
+      "youtube": "Link do vídeo no YouTube",
+      "youtubeOpcional": "Vídeo do YouTube (opcional)",
+      "ticker": "Empresa (ticker)",
+      "data": "Data",
+      "corpo": "Texto da análise",
+      "corpoOpcional": "Notas (opcional)",
+      "ficheiro": "Documento (PDF, Drive…)",
+      "avisar": "Avisar no Discord dos membros",
+      "serie": "Série",
+      "episodio": "N.º do episódio",
+      "audio": "Link do áudio (opcional)",
+      "duracao": "Duração",
+      "tickerObrigatorio": "Empresa (ticker)",
+      "pdf": "Documento (opcional)",
+      "pdfObrigatorio": "Documento PDF",
+      "capa": "Capa própria (opcional)",
+      "publico": "Já é público no YouTube"
+    },
+    "ajuda": {
+      "titulo": "Curto e claro, como um título de vídeo.",
+      "resumo": "Uma ou duas frases. É a única parte que quem não é membro vê.",
+      "youtube": "No YouTube, põe o vídeo como «Não listado» e cola aqui o link.",
+      "ticker": "Opcional. Liga o conteúdo à página da empresa.",
+      "data": "Uma data futura agenda a publicação.",
+      "corpo": "Escreve à vontade: ## título, - lista, **negrito**, [link](https://…).",
+      "ficheiro": "Opcional. Um link https para o PDF ou documento.",
+      "avisar": "Vai para o canal privado dos membros. Só sai uma vez por conteúdo.",
+      "serie": "As séries aparecem em filas e têm página própria. Cria-as na caixa «Séries».",
+      "episodio": "0 para o «Episódio 0».",
+      "audio": "Se o podcast não estiver no YouTube: link https para o .mp3.",
+      "duracao": "Ex.: 7:41 ou 1:27:15.",
+      "pdf": "Carrega o PDF (até 25 MB). Fica num armazenamento privado: só membros o abrem.",
+      "ficheiroLink": "… ou cola um link https (Drive, etc.)",
+      "capa": "Link https de uma imagem 16:9. Sem ela, usa-se a miniatura do YouTube.",
+      "publico": "Marca isto se o vídeo é público no canal: aparece a toda a gente na plataforma, até a quem não é membro (é a montra do grupo)."
+    },
+    "erros": {
+      "geral": "Não foi possível guardar. Tenta outra vez.",
+      "titulo": "O título tem de ter entre 4 e 160 caracteres.",
+      "resumo": "O resumo tem de ter entre 20 e 500 caracteres.",
+      "youtube": "Esse link do YouTube não é válido (os vídeos precisam de um).",
+      "semConteudo": "Uma análise precisa de texto ou de um documento.",
+      "ficheiro": "O documento tem de ser um link https.",
+      "ticker": "Essa empresa não está na BullValue.",
+      "data": "Data inválida.",
+      "audio": "O link do áudio tem de ser https.",
+      "capa": "A capa tem de ser um link https.",
+      "duracao": "Duração inválida. Usa 7:41 ou 1:27:15.",
+      "episodio": "O episódio tem de ser um número entre 0 e 999.",
+      "podcastSemMedia": "Um podcast precisa de um vídeo do YouTube ou de um link de áudio.",
+      "dossie": "Um dossiê precisa do ticker da empresa e do PDF.",
+      "pdf": "Esse ficheiro não é um PDF ou tem mais de 25 MB.",
+      "semArmazenamento": "O armazenamento de ficheiros não está configurado neste ambiente. Usa um link por agora.",
+      "serieTitulo": "O nome da série tem de ter entre 2 e 80 caracteres.",
+      "serieDescricao": "A descrição tem de ter entre 10 e 400 caracteres.",
+      "serieRepetida": "Já existe uma série com esse nome.",
+      "canal": "Não consegui ler o canal do YouTube."
+    },
+    "estado": {
+      "ok": "Publicado.",
+      "editado": "Alterações guardadas.",
+      "avisado": "Publicado e avisado no Discord.",
+      "semWebhook": "Publicado (o aviso do Discord não está configurado).",
+      "falhou": "Publicado, mas o aviso do Discord falhou."
+    },
+    "lista": {
+      "titulo": "Publicados ({n})",
+      "vazio": "Ainda não publicaste nada.",
+      "agendado": "agendado",
+      "avisado": "avisado",
+      "editar": "Editar",
+      "apagar": "Apagar",
+      "confirmar": "Apagar «{titulo}»? Não há volta a dar.",
+      "publico": "público"
+    },
+    "ajudaTipo": {
+      "VIDEO": "Lives e vídeos. Precisa do link de um vídeo «Não listado» do YouTube.",
+      "PODCAST": "Episódios para ouvir (ou ver). Precisa de um vídeo do YouTube ou de um link de áudio.",
+      "ANALISE": "Texto teu sobre uma empresa ou tema, com PDF opcional.",
+      "DOSSIE": "O dossiê de uma empresa em PDF. Precisa do ticker e do ficheiro."
+    },
+    "semSerie": "Sem série",
+    "ficheiroAtual": "Já tem um ficheiro.",
+    "abrir": "Abrir",
+    "tirarFicheiro": "Tirar o ficheiro",
+    "series": {
+      "tituloLista": "Séries ({n})",
+      "ajuda": "Cada série é uma fila na página inicial. A ordem decide qual aparece primeiro.",
+      "contagem": "{n, plural, one {# episódio} other {# episódios}} · ordem {ordem}",
+      "nova": "Nova série",
+      "editarTitulo": "Editar série",
+      "titulo": "Nome (ex.: Mercado na Estrada)",
+      "descricao": "Descrição curta",
+      "capa": "Capa (link https, opcional)",
+      "ordem": "Ordem",
+      "criar": "Criar série",
+      "guardar": "Guardar série",
+      "guardada": "Série guardada.",
+      "confirmar": "Apagar a série «{titulo}»? Os episódios ficam, só deixam de estar na série."
+    },
+    "canal": {
+      "titulo": "Canal do YouTube",
+      "texto": "Traz os vídeos longos novos do canal (os Shorts ficam de fora). Entram como públicos, sem série; depois podes pô-los numa série.",
+      "botao": "Trazer vídeos novos do canal",
+      "resultado": "{n, plural, =0 {Nada de novo: já estão todos.} one {Entrou # vídeo novo.} other {Entraram # vídeos novos.}}",
+      "erro": "Não consegui ler o canal. Tenta daqui a pouco."
+    }
+  },
+  "tcvalue": {
+    "marcaAria": "TCValue: início da área de membros",
+    "porTiago": "por Tiago Costa",
+    "nav": {
+      "aria": "Plataforma TCValue",
+      "inicio": "Início",
+      "videos": "Vídeos",
+      "analises": "Análises",
+      "carteira": "Carteira",
+      "podcasts": "Podcasts"
+    },
+    "publicar": "Publicar",
+    "siteTiago": "Site do Tiago",
+    "conta": "A tua conta",
+    "entrar": "Entrar",
+    "rodape": {
+      "feito": "a área do grupo, dentro da"
+    },
+    "entrada": {
+      "login": "Entra com a tua conta para veres os vídeos, as análises e a carteira do grupo.",
+      "registo": "Cria a conta, ativa o grupo e entras logo na plataforma: vídeos, análises e a minha carteira.",
+      "mesmaConta": "A conta é a mesma da BullValue (o PRO vem incluído)."
+    }
   }
 }

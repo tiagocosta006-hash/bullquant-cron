@@ -74,7 +74,7 @@ const TEASER: Record<TipoMovimento, string> = {
 const RODAPE = "Carteira pessoal do Tiago Costa"
 
 export function urlCarteira(site: string, origem: "publico" | "privado"): string {
-  const base = `${site.replace(/\/$/, "")}/carteira`
+  const base = `${site.replace(/\/$/, "")}/membros/carteira`
   return origem === "publico" ? `${base}?utm_source=discord&utm_medium=aviso&utm_campaign=carteira` : base
 }
 

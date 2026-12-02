@@ -21,17 +21,22 @@ export function RegisterForm({
   defaultEmail,
   defaultName,
   defaultPlano = "pro",
+  destino = null,
 }: {
   error?: string
   message?: string
   defaultEmail?: string
   defaultName?: string
   defaultPlano?: PlanoId
+  /** "membros": veio da landing do Tiago (TCValue). Só mostra os planos do grupo e no fim abre a plataforma. */
+  destino?: "membros" | null
 }) {
   const t = useTranslations("register")
   const tPlanos = useTranslations("pricing.plans")
   const locale = useLocale()
-  const [plano, setPlano] = React.useState<PlanoId>(defaultPlano)
+  // O "BullValue PRO" sozinho não dá acesso ao TCValue: quem vem para o grupo não o vê.
+  const planos = destino === "membros" ? PLANO_IDS.filter((id) => id !== "pro") : PLANO_IDS
+  const [plano, setPlano] = React.useState<PlanoId>(planos.includes(defaultPlano) ? defaultPlano : planos[0])
   const [password, setPassword] = React.useState("")
   const [confirmPassword, setConfirmPassword] = React.useState("")
   const [confirmTouched, setConfirmTouched] = React.useState(false)
@@ -54,11 +59,12 @@ export function RegisterForm({
 
   return (
     <form className="space-y-6" action={signup}>
+      {destino && <input type="hidden" name="destino" value={destino} />}
       {/* O que se está a subscrever, ANTES dos dados: quem chega pela landing ainda não viu os preços. */}
       <fieldset>
         <legend className="mb-2 block text-sm font-medium leading-6 text-foreground">{t("choosePlan")}</legend>
         <div className="grid gap-2">
-          {PLANO_IDS.map((id) => (
+          {planos.map((id) => (
             <label
               key={id}
               className={cn(
@@ -192,7 +198,7 @@ export function RegisterForm({
 
       <p className="text-center text-sm text-muted-foreground">
         {t("hasAccount")}{" "}
-        <Link href="/login" className="font-semibold leading-6 text-primary hover:text-primary/80">
+        <Link href={destino === "membros" ? { pathname: "/login", query: { redirect: "/membros" } } : "/login"} className="font-semibold leading-6 text-primary hover:text-primary/80">
           {t("loginLink")}
         </Link>
       </p>

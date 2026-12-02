@@ -903,7 +903,9 @@
     "analytics": "Pulse",
     "compound": "Compound Interest",
     "carteira": "Tiago's portfolio",
-    "carteiraShort": "Portfolio"
+    "carteiraShort": "Portfolio",
+    "membros": "TCValue Group",
+    "membrosShort": "Members"
   },
   "login": {
     "title": "Sign in to BullValue",
@@ -2894,5 +2896,253 @@
     },
     "atual": "Current portfolio",
     "voltar": "Open the portfolio page"
+  },
+  "membros": {
+    "metaTitle": "TCValue Group · Members area",
+    "metaDescription": "Tiago Costa's videos, company analyses and portfolio, in one place, for group members.",
+    "title": "TCValue Group",
+    "subtitle": "My videos, my company analyses and my portfolio, in one place.",
+    "eyebrowMembro": "Group member",
+    "eyebrowTapada": "Members only",
+    "vazio": "Nothing published yet. The first videos and analyses will show up here.",
+    "verTodos": "See all",
+    "aviso": "Educational content. Not financial advice or a recommendation to buy or sell. Tiago may hold positions in the companies he discusses.",
+    "fechadoCurto": "Members only",
+    "verEmpresa": "view on BullValue",
+    "anterior": "Previous",
+    "seguinte": "Next",
+    "tipos": {
+      "VIDEO": "Video",
+      "ANALISE": "Analysis",
+      "PODCAST": "Podcast",
+      "DOSSIE": "Dossier"
+    },
+    "admin": {
+      "publicar": "Publish",
+      "editar": "Edit"
+    },
+    "destaque": {
+      "novo": "New {tipo}",
+      "ver": "Watch now",
+      "ler": "Read the analysis",
+      "desbloquear": "Unlock",
+      "carteira": "The portfolio"
+    },
+    "filas": {
+      "novidades": "New",
+      "analises": "Company analyses and dossiers",
+      "videos": "Videos and lives",
+      "mais": "More to watch",
+      "series": "Our series",
+      "podcasts": "Podcasts",
+      "canal": "Free on the YouTube channel"
+    },
+    "carteira": {
+      "titulo": "My portfolio",
+      "texto": "{n} positions · last updated {data}"
+    },
+    "videos": {
+      "titulo": "Videos",
+      "subtitulo": "Lives and videos for the group only.",
+      "vazio": "No member videos yet."
+    },
+    "analises": {
+      "titulo": "Analyses and dossiers",
+      "subtitulo": "My theses, post-earnings updates and each company's dossier.",
+      "vazio": "No analyses published yet."
+    },
+    "fechado": {
+      "titulo": "This is for group members",
+      "texto": "Members watch the videos, read the analyses and follow the portfolio, all here on BullValue.",
+      "soPro": "Your account only has BullValue PRO. The videos, analyses and portfolio are part of the TCValue group.",
+      "b1": "Lives and videos for the group only",
+      "b2": "My company analyses, when I write them",
+      "b3": "My portfolio, with the reason for every move",
+      "b4": "BullValue PRO and the group chat included",
+      "cta": "Join the group",
+      "preco": "€{preco}/month · {dias} days free · cancel anytime",
+      "entrar": "Already a member? Sign in"
+    },
+    "ficheiro": {
+      "titulo": "Analysis document",
+      "texto": "Opens in a new tab."
+    },
+    "empresa": {
+      "titulo": "Tiago has {n, plural, one {# piece} other {# pieces}} on {ticker} for members",
+      "ultimo": "Latest: {titulo}"
+    },
+    "bemvindo": {
+      "titulo": "Welcome to TCValue Group",
+      "texto": "You now have access to everything: videos, analyses and the portfolio. Join the group's Discord too.",
+      "discord": "Join the Discord"
+    },
+    "episodio": "Ep. {n}",
+    "verSerie": "See the series",
+    "ouvir": "Listen to the episode",
+    "proximoEpisodio": "Next episode",
+    "serie": {
+      "rotulo": "Series",
+      "episodios": "{n, plural, one {# episode} other {# episodes}}",
+      "comecar": "Start watching",
+      "lista": "Episodes"
+    },
+    "podcasts": {
+      "titulo": "Podcasts",
+      "subtitulo": "Conversations and reflections on the markets, to listen to wherever you are.",
+      "vazio": "No podcasts yet."
+    },
+    "voltarInicio": "Home",
+    "abrirCanal": "Open the channel"
+  },
+  "membrosAdmin": {
+    "title": "Publish for members",
+    "titleEditar": "Edit content",
+    "subtitle": "Unlisted YouTube videos and company analyses. Only group members can see them.",
+    "voltar": "View the members area",
+    "publicar": "Publish",
+    "guardar": "Save changes",
+    "cancelar": "Cancel",
+    "verPublicado": "View",
+    "tipos": {
+      "VIDEO": "Video",
+      "ANALISE": "Analysis",
+      "PODCAST": "Podcast",
+      "DOSSIE": "Dossier"
+    },
+    "campos": {
+      "tipo": "What are you publishing",
+      "titulo": "Title",
+      "resumo": "Summary",
+      "youtube": "YouTube video link",
+      "youtubeOpcional": "YouTube video (optional)",
+      "ticker": "Company (ticker)",
+      "data": "Date",
+      "corpo": "Analysis text",
+      "corpoOpcional": "Notes (optional)",
+      "ficheiro": "Document (PDF, Drive…)",
+      "avisar": "Notify members on Discord",
+      "serie": "Series",
+      "episodio": "Episode no.",
+      "audio": "Audio link (optional)",
+      "duracao": "Duration",
+      "tickerObrigatorio": "Company (ticker)",
+      "pdf": "Document (optional)",
+      "pdfObrigatorio": "PDF document",
+      "capa": "Custom cover (optional)",
+      "publico": "Already public on YouTube"
+    },
+    "ajuda": {
+      "titulo": "Short and clear, like a video title.",
+      "resumo": "One or two sentences. The only part non-members see.",
+      "youtube": "On YouTube, set the video to “Unlisted” and paste the link here.",
+      "ticker": "Optional. Links the content to the company page.",
+      "data": "A future date schedules the post.",
+      "corpo": "Write freely: ## heading, - list, **bold**, [link](https://…).",
+      "ficheiro": "Optional. An https link to the PDF or document.",
+      "avisar": "Goes to the members' private channel. Sent only once per item.",
+      "serie": "Series show up as rows and have their own page. Create them in the «Series» box.",
+      "episodio": "0 for «Episode 0».",
+      "audio": "If the podcast isn't on YouTube: https link to the .mp3.",
+      "duracao": "E.g. 7:41 or 1:27:15.",
+      "pdf": "Upload the PDF (up to 25 MB). Stored privately: only members can open it.",
+      "ficheiroLink": "… or paste an https link (Drive, etc.)",
+      "capa": "https link to a 16:9 image. Without it, the YouTube thumbnail is used.",
+      "publico": "Tick this if the video is public on the channel: everyone sees it on the platform, even non-members (it's the group's shop window)."
+    },
+    "erros": {
+      "geral": "Could not save. Try again.",
+      "titulo": "The title must be 4 to 160 characters.",
+      "resumo": "The summary must be 20 to 500 characters.",
+      "youtube": "That YouTube link isn't valid (videos need one).",
+      "semConteudo": "An analysis needs text or a document.",
+      "ficheiro": "The document must be an https link.",
+      "ticker": "That company isn't on BullValue.",
+      "data": "Invalid date.",
+      "audio": "The audio link must be https.",
+      "capa": "The cover must be an https link.",
+      "duracao": "Invalid duration. Use 7:41 or 1:27:15.",
+      "episodio": "The episode must be a number from 0 to 999.",
+      "podcastSemMedia": "A podcast needs a YouTube video or an audio link.",
+      "dossie": "A dossier needs the company ticker and the PDF.",
+      "pdf": "That file isn't a PDF or is over 25 MB.",
+      "semArmazenamento": "File storage isn't configured in this environment. Use a link for now.",
+      "serieTitulo": "The series name must be 2 to 80 characters.",
+      "serieDescricao": "The description must be 10 to 400 characters.",
+      "serieRepetida": "A series with that name already exists.",
+      "canal": "Couldn't read the YouTube channel."
+    },
+    "estado": {
+      "ok": "Published.",
+      "editado": "Changes saved.",
+      "avisado": "Published and announced on Discord.",
+      "semWebhook": "Published (the Discord notice isn't configured).",
+      "falhou": "Published, but the Discord notice failed."
+    },
+    "lista": {
+      "titulo": "Published ({n})",
+      "vazio": "Nothing published yet.",
+      "agendado": "scheduled",
+      "avisado": "announced",
+      "editar": "Edit",
+      "apagar": "Delete",
+      "confirmar": "Delete “{titulo}”? This can't be undone.",
+      "publico": "public"
+    },
+    "ajudaTipo": {
+      "VIDEO": "Lives and videos. Needs the link to an unlisted YouTube video.",
+      "PODCAST": "Episodes to listen to (or watch). Needs a YouTube video or an audio link.",
+      "ANALISE": "Your write-up on a company or topic, with an optional PDF.",
+      "DOSSIE": "A company's dossier as a PDF. Needs the ticker and the file."
+    },
+    "semSerie": "No series",
+    "ficheiroAtual": "Already has a file.",
+    "abrir": "Open",
+    "tirarFicheiro": "Remove the file",
+    "series": {
+      "tituloLista": "Series ({n})",
+      "ajuda": "Each series is a row on the home page. The order decides which comes first.",
+      "contagem": "{n, plural, one {# episode} other {# episodes}} · order {ordem}",
+      "nova": "New series",
+      "editarTitulo": "Edit series",
+      "titulo": "Name (e.g. Mercado na Estrada)",
+      "descricao": "Short description",
+      "capa": "Cover (https link, optional)",
+      "ordem": "Order",
+      "criar": "Create series",
+      "guardar": "Save series",
+      "guardada": "Series saved.",
+      "confirmar": "Delete the series «{titulo}»? The episodes stay, they just leave the series."
+    },
+    "canal": {
+      "titulo": "YouTube channel",
+      "texto": "Brings in new long videos from the channel (Shorts are left out). They come in as public, with no series; you can add them to a series afterwards.",
+      "botao": "Get new videos from the channel",
+      "resultado": "{n, plural, =0 {Nothing new: they're all here.} one {# new video added.} other {# new videos added.}}",
+      "erro": "Couldn't read the channel. Try again shortly."
+    }
+  },
+  "tcvalue": {
+    "marcaAria": "TCValue: members area home",
+    "porTiago": "by Tiago Costa",
+    "nav": {
+      "aria": "TCValue platform",
+      "inicio": "Home",
+      "videos": "Videos",
+      "analises": "Analyses",
+      "carteira": "Portfolio",
+      "podcasts": "Podcasts"
+    },
+    "publicar": "Publish",
+    "siteTiago": "Tiago's site",
+    "conta": "Your account",
+    "entrar": "Sign in",
+    "rodape": {
+      "feito": "the group's space, inside"
+    },
+    "entrada": {
+      "login": "Sign in to watch the group's videos, read the analyses and follow the portfolio.",
+      "registo": "Create your account, activate the group and go straight into the platform: videos, analyses and my portfolio.",
+      "mesmaConta": "It's the same account as BullValue (PRO included)."
+    }
   }
 }

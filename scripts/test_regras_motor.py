@@ -209,6 +209,18 @@ check("dois membros da empresa não ficam com o mesmo nome no mesmo ano (Southwe
           {"x:Freight": {"terse": "Freight"}, "x:Other": {"terse": "Other"}},
           {"x:Freight": {"terse": "Other"}})] for m in ("x:Freight", "x:Other")}) == 2)
 
+# Zoetis: o emissor marca cães/gatos e cavalos trocados desde o 10-K de 2019.
+_ZH, _ZD = "zts:HorsesMember", "zts:DogsAndCatsMember"
+_zts = [{"c": "us-gaap:Revenues", "s": "2018-01-01", "e": "2018-12-31", "v": v, "m": "USD", "d": d}
+        for v, d in [(2445.0, {PROD: _ZH}), (168.0, {PROD: _ZD}),
+                     (1608.0, {PROD: _ZH, SEG: "zts:UnitedStatesSegmentMember"})]]
+_c = SX._corrigir_trocas_emissor(_zts)
+check("Zoetis: 2445 passa para Dogs and Cats e 168 para Horses (também com o eixo geográfico)",
+      [l["d"][PROD] for l in _c] == [_ZD, _ZH, _ZD])
+_certo = [{**l, "d": {k: {_ZH: _ZD, _ZD: _ZH}.get(m, m) for k, m in l["d"].items()}} for l in _zts]
+check("Zoetis: filing já bem marcado (2016-2018) fica como está",
+      SX._corrigir_trocas_emissor(_certo) == _certo)
+
 # ── Receita: a linha impressa na demonstração de resultados ──
 import receita_impressa as RI  # noqa: E402
 

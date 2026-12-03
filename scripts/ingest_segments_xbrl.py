@@ -1129,6 +1129,33 @@ def _rotulos_sem_colisao(proprios: dict, globais: dict | None) -> dict:
     return out
 
 
+# Membros que o próprio emissor marca trocados no XBRL: (o que tem de ser o
+# MENOR, o que tem de ser o MAIOR). A Zoetis, desde o 10-K entregue em 2019,
+# põe os ~2,4-6,3 mil M$ de cães e gatos em HorsesMember e os ~170-300 M$ de
+# cavalos em DogsAndCatsMember (os 10-K de 2016-2018 estão certos: 2017 =
+# 2075 cães e gatos / 151 cavalos). Só se troca num filing em que o "menor"
+# aparece maior no mesmo conceito e período — quando a empresa corrigir a
+# marcação, a regra deixa de atuar sozinha.
+_TROCAS_EMISSOR = (("zts:HorsesMember", "zts:DogsAndCatsMember"),)
+
+
+def _corrigir_trocas_emissor(linhas: list) -> list:
+    for menor, maior in _TROCAS_EMISSOR:
+        vals = {}
+        for l in linhas:
+            if len(l["d"]) == 1 and l["v"] is not None:
+                m = next(iter(l["d"].values()))
+                if m in (menor, maior):
+                    vals.setdefault((l["c"], l["s"], l["e"]), {})[m] = l["v"]
+        trocado = any(v.get(menor) is not None and v.get(maior) is not None and v[menor] > v[maior]
+                      for v in vals.values())
+        if not trocado:
+            continue
+        par = {menor: maior, maior: menor}
+        linhas = [{**l, "d": {k: par.get(m, m) for k, m in l["d"].items()}} for l in linhas]
+    return linhas
+
+
 def segments_from_snapshot(snap: dict, receitas: dict | None = None, rotulos_globais: dict | None = None,
                            hier_primeiro: bool = True):
     """Devolve ({(period_type, period_end): {axis_name: {segmento: valor}}}, moeda).
@@ -1138,14 +1165,15 @@ def segments_from_snapshot(snap: dict, receitas: dict | None = None, rotulos_glo
     `revenue` da BD já está em USD — ver apply_fx_to_segments em main().
     """
     import pandas as pd
+    linhas = _corrigir_trocas_emissor(snap["linhas"])
     rows = []
-    for l in snap["linhas"]:
+    for l in linhas:
         rows.append({"concept": l["c"], "period_start": l["s"], "period_end": l["e"],
                      "numeric_value": l["v"], "currency": l.get("m"), **l["d"]})
     df = pd.DataFrame(rows)
     if len(df) == 0:
         return {}, None
-    dim_cols = sorted({k for l in snap["linhas"] for k in l["d"]})
+    dim_cols = sorted({k for l in linhas for k in l["d"]})
     for c in dim_cols:
         if c not in df.columns:
             df[c] = None

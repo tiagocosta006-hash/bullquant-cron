@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { trimestresAtuais } from "@/lib/finance/trimestres"
 import { prisma } from "@/lib/prisma"
 import { exigirPro, CACHE_PRIVADO } from "@/lib/api/acessoPro"
 import { normalizarTicker } from "@/lib/ticker"
@@ -75,7 +76,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
   })
   if (!company || !company.isActive) return NextResponse.json({ error: "Company not found" }, { status: 404 })
 
-  const [anuais, trimestres, balancos, macro] = await Promise.all([
+  const [anuais, todosTrimestres, balancos, macro] = await Promise.all([
     prisma.fundamental.findMany({
       where: { companyId: company.id, periodType: "ANNUAL" },
       orderBy: { periodEnd: "desc" },
@@ -86,7 +87,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
         capex: true, accountsReceivable: true, inventory: true, accountsPayable: true, taxExpense: true,
         incomeBeforeTax: true, stockBasedCompensation: true, operatingCashFlow: true, freeCashFlow: true,
         reportedCurrency: true, revenueSegmentsByAxis: true,
-        sharesOutstanding: true, totalDebt: true, cash: true, minorityInterest: true,
+        sharesOutstanding: true, totalDebt: true, cash: true, minorityInterest: true, interestExpense: true,
         netIncome: true, totalEquity: true, dividendsPaid: true, shareRepurchases: true,
       },
     }),
@@ -134,7 +135,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
   }))
   const ultimoAnual = anuais[anuais.length - 1]
   const pares = company.industry ? await paresDaIndustria(company.id, company.industry, ultimoAnual.periodEnd) : null
+  // Sem trimestres atuais (20-F: Ferrari, ASML…) o balanço e as ações vêm do
+  // último anual — ver lib/finance/trimestres.ts.
+  const trimestres = trimestresAtuais(todosTrimestres, ultimoAnual)
   const recente = trimestres[0]
+  const balanco = recente ?? ultimoAnual
   const financeira = !modeloFcffAplicavel(company.sector, company.industry, company.ticker)
   // Bancos, seguradoras e corretoras: o FCFF não mede nada; o modelo é o do
   // retorno em excesso, que precisa do lucro, do capital próprio e das distribuições.
@@ -181,16 +186,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
   })
   const ultimaTaxa = ultimoMacro("^DGS10")
 
-  const acoes = n(recente?.sharesOutstanding) ?? null
-  const divida = n(recente?.totalDebt) ?? 0
-  const caixa = n(recente?.cash) ?? 0
-  const minoritarios = n(recente?.minorityInterest) ?? 0
+  const acoes = n(balanco.sharesOutstanding) ?? null
+  const divida = n(balanco.totalDebt) ?? 0
+  const caixa = n(balanco.cash) ?? 0
+  const minoritarios = n(balanco.minorityInterest) ?? 0
   const soma4 = (k: "ebitda" | "interestExpense") =>
     trimestres.length === 4 && trimestres.every((t) => n(t[k]) !== null)
       ? trimestres.reduce((s, t) => s + (n(t[k]) ?? 0), 0)
       : null
-  const ebitdaTtm = soma4("ebitda")
-  const jurosTtm = soma4("interestExpense")
+  // Só anuais: o último ano fiscal faz de "últimos 12 meses".
+  const ebitdaTtm = recente ? soma4("ebitda") : n(ultimoAnual.ebitda)
+  const jurosTtm = recente ? soma4("interestExpense") : n(ultimoAnual.interestExpense)
   const preco = q?.price ?? null
   const valorMercado = preco && acoes ? preco * acoes : null
   const ev = valorMercado !== null ? valorMercado + divida - caixa : null
@@ -218,7 +224,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
         dividaTotal: divida,
         caixa,
         interessesMinoritarios: minoritarios,
-        dataBalanco: recente ? recente.periodEnd.toISOString().slice(0, 10) : null,
+        dataBalanco: balanco.periodEnd.toISOString().slice(0, 10),
       },
       contexto: {
         rf: ultimaTaxa?.valor ?? null,

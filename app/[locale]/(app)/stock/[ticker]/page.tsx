@@ -15,6 +15,7 @@ import { AnalystConsensus } from '@/components/stock/AnalystConsensus'
 import { getUser } from '@/lib/supabase/server'
 import { StockHeader } from '@/components/stock/StockHeader'
 import { StockSnapshot } from '@/components/stock/StockSnapshot'
+import { trimestresAtuais } from '@/lib/finance/trimestres'
 const StockPriceChart = dynamic(() => import('@/components/stock/StockPriceChart').then(mod => mod.StockPriceChart))
 import { SavedValuations, type SerializedDcfAnalysis } from '@/components/stock/SavedValuations'
 const FinancialsEngine = dynamic(() => import('@/components/stock/FinancialsEngine').then(mod => mod.FinancialsEngine))
@@ -282,7 +283,9 @@ export default async function StockPage({
     terminalGrowth: Number(dcf.terminalGrowth),
   }))
 
-  let fundamentalsToPass = latestFundamentals
+  // 4 trimestres atuais → TTM; senão o último anual (20-F sem trimestres na
+  // SEC, ou trimestres mais velhos que o anual — lib/finance/trimestres.ts).
+  let fundamentalsToPass = trimestresAtuais(latestFundamentals, latestAnnual)
   if (fundamentalsToPass.length < 4) {
     fundamentalsToPass = latestAnnual ? [latestAnnual] : []
   }

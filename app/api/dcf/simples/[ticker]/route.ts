@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { trimestresAtuais } from "@/lib/finance/trimestres"
 import { prisma } from "@/lib/prisma"
 import { exigirPro, CACHE_PRIVADO } from "@/lib/api/acessoPro"
 import { normalizarTicker } from "@/lib/ticker"
@@ -36,7 +37,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
   })
   if (!company || !company.isActive) return NextResponse.json({ error: "Company not found" }, { status: 404 })
 
-  const [anuais, trimestres] = await Promise.all([
+  const [anuais, todosTrimestres] = await Promise.all([
     prisma.fundamental.findMany({
       where: { companyId: company.id, periodType: "ANNUAL" },
       orderBy: { periodEnd: "desc" },
@@ -47,7 +48,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
       where: { companyId: company.id, periodType: "QUARTERLY" },
       orderBy: { periodEnd: "desc" },
       take: 4,
-      select: { epsDiluted: true, freeCashFlow: true, sharesOutstanding: true },
+      select: { periodEnd: true, epsDiluted: true, freeCashFlow: true, sharesOutstanding: true },
     }),
   ])
   if (anuais.length < 2) return NextResponse.json({ error: "Histórico insuficiente" }, { status: 404 })
@@ -90,11 +91,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ticker:
   })
 
   // TTM: soma dos últimos 4 trimestres; FCF por ação com as ações do último.
+  // Sem trimestres atuais (20-F: Ferrari, ASML…) o último ano fiscal faz de
+  // TTM — ver lib/finance/trimestres.ts.
+  const trimestres = trimestresAtuais(todosTrimestres, ultimo)
   const soma = (k: "epsDiluted" | "freeCashFlow") =>
-    trimestres.length === 4 && trimestres.every((t) => n(t[k]) !== null) ? trimestres.reduce((s, t) => s + (n(t[k]) ?? 0), 0) : null
+    trimestres.length === 0
+      ? n(ultimo[k])
+      : trimestres.length === 4 && trimestres.every((t) => n(t[k]) !== null) ? trimestres.reduce((s, t) => s + (n(t[k]) ?? 0), 0) : null
   const epsTtm = soma("epsDiluted")
   const fcfTtm = soma("freeCashFlow")
-  const acoesRecentes = n(trimestres[0]?.sharesOutstanding)
+  const acoesRecentes = n((trimestres[0] ?? ultimo).sharesOutstanding)
   const fcfpsTtm = fcfTtm !== null && acoesRecentes ? fcfTtm / acoesRecentes : null
   const preco = q?.price ?? null
 

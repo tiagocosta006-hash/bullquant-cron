@@ -94,9 +94,9 @@ export function LandingJsonLd({ faq }: { faq: FaqItem[] }) {
         "url": BRAND.siteUrl,
         "offers": PLANO_IDS.map((id) => ({
           "@type": "Offer",
-          "name": id === "pro" ? "BullValue PRO" : "BullValue PRO + Comunidade",
+          "name": id === "pro" ? "BullValue PRO" : id === "semestral" ? "BullValue PRO + Comunidade (semestral)" : "BullValue PRO + Comunidade",
           "price": String(PLANOS[id].preco),
-          "billingIncrement": "P1M",
+          "billingIncrement": PLANOS[id].meses === 6 ? "P6M" : "P1M",
           "priceCurrency": "EUR",
         })),
       },

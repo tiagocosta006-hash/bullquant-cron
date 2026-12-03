@@ -8,6 +8,9 @@ import { prisma } from "@/lib/prisma";
 import { LEGAL } from "@/lib/legal/config";
 import { cn } from "@/lib/utils";
 import { AtualizarAteAtivo } from "./AtualizarAteAtivo";
+import { redirect } from "@/i18n/routing";
+import { getLocale } from "next-intl/server";
+import { lerDestino } from "@/lib/membros/destino";
 
 export const metadata = { title: "Bem-vindo", robots: { index: false } };
 
@@ -23,9 +26,10 @@ export const metadata = { title: "Bem-vindo", robots: { index: false } };
 export default async function BemVindoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; email?: string }>;
+  searchParams: Promise<{ status?: string; email?: string; destino?: string }>;
 }) {
-  const { status = "", email = "" } = await searchParams;
+  const { status = "", email = "", destino: destinoBruto } = await searchParams;
+  const destino = lerDestino(destinoBruto);
   const t = await getTranslations("welcome");
   const falhou = ["failed", "error", "canceled", "cancelled"].includes(status.toLowerCase());
 
@@ -33,6 +37,12 @@ export default async function BemVindoPage({
   const { data: { user } } = await supabase.auth.getUser();
   const conta = user ? await prisma.user.findUnique({ where: { id: user.id }, select: { plan: true } }).catch(() => null) : null;
   const ativo = conta?.plan === "PRO";
+
+  // Veio da landing do Tiago e o pagamento já está ativo: entra direto na
+  // plataforma TCValue, sem passar pelo dashboard da BullValue.
+  if (destino && ativo && !falhou) {
+    redirect({ href: { pathname: "/membros", query: { bemvindo: "1" } }, locale: await getLocale() });
+  }
 
   const icone = "mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary";
 
@@ -43,7 +53,7 @@ export default async function BemVindoPage({
           <div className={icone}><XCircle className="h-7 w-7" /></div>
           <h1 className="text-2xl font-extrabold tracking-tight">{t("failedTitle")}</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t("failed")}</p>
-          <Link href={user ? "/pricing" : "/login"} className={cn(buttonVariants({ size: "lg" }), "mt-8 w-full font-semibold")}>
+          <Link href={destino ? "/membros" : user ? "/pricing" : "/login"} className={cn(buttonVariants({ size: "lg" }), "mt-8 w-full font-semibold")}>
             {t("retry")}
           </Link>
         </>

@@ -138,6 +138,8 @@ export async function criarCheckoutWhop(opcoes: {
   consentimento: string
   /** Prefixo do idioma no regresso ("" em PT, que é o padrão; "/en" em inglês). */
   prefixo?: string
+  /** "membros": veio da landing do Tiago — o regresso abre a plataforma TCValue. */
+  destino?: "membros" | null
 }): Promise<string> {
   const chave = process.env.WHOP_API_KEY
   const plano = PLANOS[opcoes.plano].whopPlano
@@ -162,10 +164,13 @@ export async function criarCheckoutWhop(opcoes: {
         metadata: { bv_user_id: opcoes.userId, bv_consent: opcoes.consentimento },
         // O email vai no regresso para a página dizer para onde foi a confirmação
         // (quem acabou de se registar ainda não tem sessão).
-        redirect_url: `${opcoes.siteUrl}${opcoes.prefixo ?? ""}/bem-vindo?email=${encodeURIComponent(opcoes.email)}`,
+        redirect_url: `${opcoes.siteUrl}${opcoes.prefixo ?? ""}/bem-vindo?email=${encodeURIComponent(opcoes.email)}${opcoes.destino ? `&destino=${opcoes.destino}` : ""}`,
         // As cores do site: sem isto o checkout abre no azul da Whop e parece
         // outra loja.
-        checkout_styling: { button_color: "#B98532", background_color: "#F7F3EA", border_style: "rounded", font_family: "system" },
+        // Vindo da landing do Tiago, o checkout fica com o vermelho do TCValue.
+        checkout_styling: opcoes.destino === "membros"
+          ? { button_color: "#E5483B", background_color: "#FFFFFF", border_style: "rounded", font_family: "system" }
+          : { button_color: "#B98532", background_color: "#F7F3EA", border_style: "rounded", font_family: "system" },
       }),
       cache: "no-store",
     })

@@ -1,0 +1,40 @@
+/* ============================================================
+   TCValue — a "sala" do grupo do Tiago dentro da BullValue.
+   Sempre escura (estilo streaming), com o vermelho da marca
+   TCValue no lugar do dourado da BullValue. Usa as MESMAS
+   variáveis semânticas (--background, --primary…), por isso
+   todos os componentes da app (a carteira incluída) se adaptam
+   sem mudar uma linha. Aplica-se ao elemento com .tcvalue
+   (o layout do grupo (tcvalue) junta-lhe também .dark).
+   ============================================================ */
+
+.tcvalue {
+  --background: #0a0b0e;
+  --foreground: #f2f2f0;
+  --card: #15171c;
+  --card-foreground: #f2f2f0;
+  --popover: #1b1e24;
+  --popover-foreground: #f2f2f0;
+
+  --primary: #e5483b;
+  --primary-foreground: #ffffff;
+  --secondary: #1d2027;
+  --secondary-foreground: #f2f2f0;
+  --muted: #1d2027;
+  --muted-foreground: #a3a7b0;
+  --accent: #22262e;
+  --accent-foreground: #f2f2f0;
+
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #e5483b;
+
+  color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Selecção de texto com a cor da marca. */
+.tcvalue ::selection {
+  background: rgba(229, 72, 59, 0.35);
+}

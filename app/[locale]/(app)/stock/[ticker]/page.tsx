@@ -14,6 +14,7 @@ import { analistas as carregarAnalistas } from '@/lib/fmp/estimativas'
 import { AnalystConsensus } from '@/components/stock/AnalystConsensus'
 import { getUser } from '@/lib/supabase/server'
 import { StockHeader } from '@/components/stock/StockHeader'
+import { AvisoAnaliseEmpresa } from '@/components/membros/AvisoAnaliseEmpresa'
 import { StockSnapshot } from '@/components/stock/StockSnapshot'
 import { trimestresAtuais } from '@/lib/finance/trimestres'
 const StockPriceChart = dynamic(() => import('@/components/stock/StockPriceChart').then(mod => mod.StockPriceChart))
@@ -358,6 +359,9 @@ export default async function StockPage({
           />
         }
       />
+
+      {/* Conteúdos do Tiago para membros sobre esta empresa (só aparece se houver) */}
+      <AvisoAnaliseEmpresa ticker={company.ticker} />
 
       {/* Identidade da empresa para os cartões de partilha dos gráficos */}
       <StockShareProvider company={{

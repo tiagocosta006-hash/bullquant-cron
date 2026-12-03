@@ -6,6 +6,10 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
   experimental: {
     optimizeCss: true,
+    // PDFs dos dossiês da plataforma TCValue (/admin/membros) vão por Server
+    // Action; o limite por omissão (1 MB) não chega. O próprio upload valida
+    // tipo e tamanho (25 MB).
+    serverActions: { bodySizeLimit: "26mb" },
   },
   turbopack: {
     root: __dirname,
@@ -58,10 +62,12 @@ const nextConfig: NextConfig = {
       // static2.finnhub.io responde 302 para static9.finnhub.io. O CSP é
       // reavaliado em cada redirect, por isso o allowlist tem de cobrir o
       // domínio inteiro — a Finnhub roda o número do host sem aviso.
-      "img-src 'self' data: blob: https://*.finnhub.io https://*.supabase.co https://*.googleusercontent.com https://avatars.githubusercontent.com https://www.facebook.com",
+      // i.ytimg.com: miniaturas dos vídeos da área de membros (/membros).
+      "img-src 'self' data: blob: https://*.finnhub.io https://*.supabase.co https://*.googleusercontent.com https://avatars.githubusercontent.com https://www.facebook.com https://i.ytimg.com",
               "font-src 'self' data:",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://www.facebook.com https://connect.facebook.net",
-              "frame-src 'self'",
+              // youtube-nocookie: o leitor dos vídeos não listados da área de membros.
+              "frame-src 'self' https://www.youtube-nocookie.com",
               "frame-ancestors 'none'",
             ].join('; '),
           },

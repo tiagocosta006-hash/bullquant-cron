@@ -446,21 +446,21 @@ model DcfAnalysis {
 /// reescreve uma versão. `conjunto` é o ConjuntoCenarios completo (três
 /// cenários, probabilidades e tese), validado em lib/finance/modelo/validar.ts.
 model DcfModelo {
-  id            String   @id @default(cuid())
-  userId        String
-  companyId     String
-  versao        Int
-  titulo        String?
-  tese          String?  @db.Text
-  cenarioAtivo  String
-  conjunto      Json
+  id             String   @id @default(cuid())
+  userId         String
+  companyId      String
+  versao         Int
+  titulo         String?
+  tese           String?  @db.Text
+  cenarioAtivo   String
+  conjunto       Json
   /// O que o modelo valia no momento de guardar, para comparar versões sem as abrir.
-  valorPorAcao  Decimal? @db.Decimal(20, 4)
-  valorEsperado Decimal? @db.Decimal(20, 4)
+  valorPorAcao   Decimal? @db.Decimal(20, 4)
+  valorEsperado  Decimal? @db.Decimal(20, 4)
   precoAoGuardar Decimal? @db.Decimal(20, 4)
-  createdAt     DateTime @default(now())
-  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, companyId, versao])
   @@index([userId, companyId, createdAt])
@@ -874,10 +874,10 @@ model MarketingContact {
 }
 
 model MicPortfolio {
-  id             String   @id
-  initialCapital Decimal  @db.Decimal(20, 4)
-  cash           Decimal  @db.Decimal(20, 4)
-  createdAt      DateTime @default(now())
+  id             String        @id
+  initialCapital Decimal       @db.Decimal(20, 4)
+  cash           Decimal       @db.Decimal(20, 4)
+  createdAt      DateTime      @default(now())
   trades         MicTrade[]
   positions      MicPosition[]
 
@@ -888,8 +888,8 @@ model MicPosition {
   portfolioId String
   ticker      String
   name        String
-  quantity    Decimal @db.Decimal(18, 6)
-  costBasis   Decimal @db.Decimal(20, 4)
+  quantity    Decimal      @db.Decimal(18, 6)
+  costBasis   Decimal      @db.Decimal(20, 4)
   portfolio   MicPortfolio @relation(fields: [portfolioId], references: [id], onDelete: Restrict)
 
   @@id([portfolioId, ticker])
@@ -932,4 +932,141 @@ model MicActivity {
 
   @@index([analystId, createdAt])
   @@map("mic_activity")
+}
+
+// ── CARTEIRA DO TIAGO ─────────────────────────
+//
+// A carteira pessoal do Tiago Costa, partilhada com os membros do TCValue
+// Group. Guarda SÓ pesos (fração do total): nunca quantidades, valores em
+// euros nem a corretora onde cada posição está — por decisão do Costa, isso
+// não é para ninguém saber.
+//
+// Quem não é membro vê a página com os nomes e os pesos tapados. O que é
+// tapado nem sequer sai do servidor (ver app/[locale]/(app)/carteira).
+
+/// Uma posição atual. Sai da tabela quando o peso chega a zero (venda total).
+model CarteiraPosicao {
+  ticker       String            @id
+  nome         String
+  tipo         CarteiraAtivoTipo @default(ACAO)
+  /// Fração do total: 0.182000 = 18,2%.
+  peso         Decimal           @db.Decimal(8, 6)
+  /// Quando entrou na carteira (ou, nas que vêm do ponto de partida, a data dele).
+  desde        DateTime          @db.Date
+  atualizadoEm DateTime          @updatedAt
+
+  @@map("carteira_posicoes")
+}
+
+enum CarteiraAtivoTipo {
+  ACAO
+  ETF
+
+  @@map("carteira_ativo_tipo")
+}
+
+/// Um movimento publicado, com o porquê escrito pelo Tiago.
+model CarteiraMovimento {
+  id         String                @id @default(cuid())
+  tipo       CarteiraMovimentoTipo
+  /// null só no INICIO (o ponto de partida não é sobre uma empresa).
+  ticker     String?
+  nome       String?
+  pesoAntes  Decimal?              @db.Decimal(8, 6)
+  pesoDepois Decimal?              @db.Decimal(8, 6)
+  porque     String                @db.Text
+  /// Dia em que a operação foi feita na corretora.
+  feitoEm    DateTime              @db.Date
+  criadoEm   DateTime              @default(now())
+
+  /// Avisos do Discord: null = não enviado (sem webhook configurado, ou o
+  /// aviso público já tinha saído nesse dia).
+  avisoPrivadoEm DateTime?
+  avisoPublicoEm DateTime?
+
+  @@index([feitoEm])
+  @@map("carteira_movimentos")
+}
+
+enum CarteiraMovimentoTipo {
+  INICIO
+  ENTRADA
+  REFORCO
+  REDUCAO
+  SAIDA
+
+  @@map("carteira_movimento_tipo")
+}
+
+// ── ÁREA DE MEMBROS (TC Group) ─────────────────
+/// Conteúdo só para membros: vídeos (YouTube NÃO LISTADO) e análises de empresas.
+/// O `youtubeId`, o `corpo` e o `ficheiroUrl` nunca saem do servidor para quem
+/// não é membro (ver lib/membros/dados.ts).
+model MembroConteudo {
+  id             String             @id @default(cuid())
+  tipo           MembroConteudoTipo
+  titulo         String
+  /// Uma ou duas frases. É a única parte que a vista tapada mostra.
+  resumo         String             @db.Text
+  /// Texto da análise (Markdown simples: ##, listas, **negrito**, links).
+  corpo          String?            @db.Text
+  /// ID de um vídeo não listado do YouTube (11 caracteres).
+  youtubeId      String?
+  /// PDF ou documento externo (Drive, R2...). Opcional.
+  ficheiroUrl    String?
+  /// Série a que pertence (ex.: "Mercado na Estrada"). Cada série é uma fila e tem página própria.
+  serieId        String?
+  serie          MembroSerie?       @relation(fields: [serieId], references: [id], onDelete: SetNull)
+  /// Número do episódio dentro da série (1, 2, 3…). O "Episódio 0" é 0.
+  episodio       Int?
+  /// Áudio de um podcast sem vídeo (https). Com vídeo, usa-se o youtubeId.
+  audioUrl       String?
+  /// Duração em segundos (mostrada nas capas: "7 min").
+  duracaoSeg     Int?
+  /// Capa própria (https). Sem ela, usa-se a miniatura do YouTube.
+  capaUrl        String?
+  /// Já é público (ex.: vídeo público do canal do YouTube): toda a gente o vê,
+  /// mesmo sem ser membro. Os ficheiros (PDF) continuam só para membros.
+  publico        Boolean            @default(false)
+  /// Empresa a que diz respeito (liga à página /stock/TICKER). Opcional.
+  ticker         String?
+  publicadoEm    DateTime           @default(now())
+  criadoEm       DateTime           @default(now())
+  atualizadoEm   DateTime           @updatedAt
+  /// Aviso no canal privado do Discord: null = não enviado.
+  avisoPrivadoEm DateTime?
+
+  @@index([tipo, publicadoEm])
+  @@index([ticker])
+  @@index([serieId, episodio])
+  @@map("membro_conteudos")
+}
+
+enum MembroConteudoTipo {
+  VIDEO
+  PODCAST
+  ANALISE
+  /// Dossiê de uma empresa (PDF), ligado ao ticker.
+  DOSSIE
+
+  @@map("membro_conteudo_tipo")
+}
+
+/// Uma série da área de membros (ex.: "Mercado na Estrada", "Lives").
+/// Na página inicial cada série é uma fila; tem página própria com os episódios por ordem.
+model MembroSerie {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  titulo       String
+  descricao    String   @db.Text
+  /// Capa 16:9 (https). Sem ela, usa-se a miniatura do primeiro episódio.
+  capaUrl      String?
+  /// Ordem das filas na página inicial (menor primeiro).
+  ordem        Int      @default(0)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  conteudos MembroConteudo[]
+
+  @@map("membro_series")
 }

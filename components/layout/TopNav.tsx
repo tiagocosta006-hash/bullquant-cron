@@ -20,6 +20,7 @@ import {
   Zap,
   TrendingUp,
   Newspaper,
+  Clapperboard,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn, userInitials } from "@/lib/utils";
@@ -91,6 +92,7 @@ export function TopNav({
   const primary: { href: string; icon: typeof Briefcase; label: string; short?: string }[] = [
     { href: "/dashboard", icon: LayoutDashboard, label: t("dashboard") },
     { href: "/explore", icon: SearchCode, label: t("explore") },
+    { href: "/membros", icon: Clapperboard, label: t("membros"), short: t("membrosShort") },
     { href: "/mic", icon: Briefcase, label: t("mic"), short: t("micShort") },
     // /portfolio e /macro fora do menu para já (pedido do Costa). As páginas
     // continuam a responder por URL — é só o menu que não as anuncia.

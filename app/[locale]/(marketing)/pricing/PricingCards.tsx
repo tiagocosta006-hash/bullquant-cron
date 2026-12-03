@@ -7,12 +7,14 @@ import { Check, Zap, ArrowRight, Lock, Users } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Reveal } from "@/components/fx/Reveal";
 import { cn } from "@/lib/utils";
-import { PLANOS, PLANO_IDS, precoTexto, type PlanoId } from "@/lib/planos";
+import { PLANOS, descontoSemestral, eComunidade, precoMensal, precoTexto, type PlanoId } from "@/lib/planos";
 
 export type EstadoConta = "anonimo" | "semPro" | "pro";
 
 /**
- * Os dois planos (lib/planos.ts): BullValue PRO e PRO + Comunidade.
+ * Os planos (lib/planos.ts): BullValue PRO e PRO + Comunidade. O cartão da
+ * comunidade tem um seletor Mensal/Semestral — são dois planos da Whop do
+ * mesmo produto, por isso aparecem como um só cartão.
  *
  * O que cada cartão pede depende de quem está a ver:
  *   - sem conta: o botão leva ao registo com o plano escolhido; o registo
@@ -42,14 +44,17 @@ export function PricingCards({
   const locale = useLocale();
 
   const [aEnviar, setAEnviar] = React.useState(false);
+  const [periodo, setPeriodo] = React.useState<"comunidade" | "semestral">("comunidade");
   const comFormulario = estado === "semPro" || (estado === "pro" && planoAtual === "pro");
 
   const cartao = (id: PlanoId) => {
-    const destaque = id === "comunidade";
+    const destaque = eComunidade(id);
+    const semestral = PLANOS[id].meses === 6;
     const preco = precoTexto(PLANOS[id].preco, locale);
     const dias = PLANOS[id].diasGratis;
     const features = t.raw(`plans.${id}.features`) as string[];
-    const atual = estado === "pro" && (planoAtual === id || (planoAtual !== "pro" && planoAtual !== "comunidade" && id === "pro"));
+    // O plano atual vem do PRODUTO da Whop: mensal e semestral do grupo contam como "comunidade".
+    const atual = estado === "pro" && (destaque ? planoAtual === "comunidade" : planoAtual !== "comunidade");
     const jaIncluido = estado === "pro" && planoAtual === "comunidade" && id === "pro";
 
     let acao: React.ReactNode;
@@ -116,10 +121,34 @@ export function PricingCards({
           {destaque && <Users className="h-4 w-4" />}
           {t(`plans.${id}.name`)}
         </p>
+        {destaque && (
+          <div role="group" aria-label={t("toggle.label")} className="mt-4 inline-flex w-fit rounded-full border border-border/70 bg-background/60 p-1 text-sm">
+            {(["comunidade", "semestral"] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={periodo === p}
+                onClick={() => setPeriodo(p)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                  periodo === p ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t(`toggle.${p === "comunidade" ? "mensal" : "semestral"}`)}
+                {p === "semestral" && (
+                  <span className={cn("rounded-full px-1.5 text-[11px] font-bold", periodo === p ? "bg-primary-foreground/20" : "bg-primary/15 text-primary")}>
+                    {t("toggle.poupanca", { desconto: descontoSemestral() })}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="mt-4 flex items-end gap-1">
           <span className="nums text-5xl font-extrabold tracking-tight">{preco} €</span>
-          <span className="mb-1.5 text-muted-foreground">/ {t("pro.period")}</span>
+          <span className="mb-1.5 text-muted-foreground">/ {semestral ? t("periodo.semestre") : t("pro.period")}</span>
         </div>
+        {semestral && <p className="mt-1 text-sm text-muted-foreground">{t("toggle.porMes", { preco: precoTexto(precoMensal(id), locale) })}</p>}
         {dias && (
           <p className="mt-3 inline-flex w-fit items-center rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
             {t(`plans.${id}.trial`, { dias })}
@@ -138,7 +167,11 @@ export function PricingCards({
           ))}
         </ul>
 
-        <p className="mb-4 text-xs leading-relaxed text-muted-foreground">{dias ? t("consent.billingTrial", { preco, dias }) : t("consent.billing", { preco })}</p>
+        <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
+          {semestral
+            ? dias ? t("consent.billingTrialSemestral", { preco, dias }) : t("consent.billingSemestral", { preco })
+            : dias ? t("consent.billingTrial", { preco, dias }) : t("consent.billing", { preco })}
+        </p>
         {acao}
       </div>
     );
@@ -146,7 +179,7 @@ export function PricingCards({
 
   return (
     <Reveal className="mx-auto max-w-4xl">
-      <div className="grid gap-8 md:grid-cols-2 md:gap-5">{PLANO_IDS.map(cartao)}</div>
+      <div className="grid gap-8 md:grid-cols-2 md:gap-5">{(["pro", periodo] as PlanoId[]).map(cartao)}</div>
 
       {comFormulario && (
         // Um formulário para os dois cartões: os botões levam form="form-checkout"

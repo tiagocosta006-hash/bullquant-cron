@@ -46,9 +46,9 @@ Legenda do "porquê": clareza, persuasão (iniciante vindo do Instagram), honest
    - Porquê: clareza. Hoje a frase diz que a página da Apple abre e logo a seguir que "a página da empresa" fica para o PRO, o que se contradiz. O problema desaparece quando se diz que são separadores. (Confirmar no produto o nome exato do separador "Empresa".)
 
 6. **`pricing.subtitle`**
-   - Atual: "A plataforma inteira desde 7 € por mês, ou com a comunidade TCValue Group por 9,97 €, com os primeiros {dias} dias grátis. Cancelas quando quiseres."
-   - PT: "A plataforma inteira por {preco} € por mês. Por {comunidade} €, juntas-lhe a comunidade TCValue Group e os primeiros {dias} dias são grátis. Preço com IVA, cancelas quando quiseres."
-   - EN: "The whole platform for €{preco} a month. For €{comunidade}, add the TCValue Group community and get the first {dias} days free. VAT included, cancel anytime."
+   - Atual: "A plataforma inteira desde 7 € por mês, ou com a comunidade TC Value Group por 9,97 €, com os primeiros {dias} dias grátis. Cancelas quando quiseres."
+   - PT: "A plataforma inteira por {preco} € por mês. Por {comunidade} €, juntas-lhe a comunidade TC Value Group e os primeiros {dias} dias são grátis. Preço com IVA, cancelas quando quiseres."
+   - EN: "The whole platform for €{preco} a month. For €{comunidade}, add the TC Value Group community and get the first {dias} days free. VAT included, cancel anytime."
    - Porquê: honestidade e manutenção. Os preços estão escritos à mão neste texto, enquanto a landing B usa `{preco}`/`{comunidade}`, e assim os valores podem deixar de bater certo. "Desde 7 €" também é estranho num plano com preço único. Juntei o IVA, que é uma garantia que hoje não aparece aqui. (Os placeholders obrigam a passar os valores no componente.)
 
 7. **`hero2.priceNote`** e **`landingB.hero.note`**

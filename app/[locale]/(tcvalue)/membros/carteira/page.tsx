@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server"
-import { BadgeCheck, Eye, Lock, PenLine } from "lucide-react"
+import { BadgeCheck, Eye, Lock, PenLine, BookOpen } from "lucide-react"
 import { Link } from "@/i18n/routing"
 import { getUser } from "@/lib/supabase/server"
 import { acessoCarteira } from "@/lib/carteira/acesso"
@@ -48,6 +48,13 @@ export default async function CarteiraPage({ searchParams }: { searchParams: Pro
           </p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="mt-2 text-sm text-muted-foreground sm:text-base">{t("subtitle")}</p>
+          <Link
+            href="/membros/ebook-regras"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary hover:text-primary/80 focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <BookOpen className="size-4" aria-hidden="true" />
+            {t("regras")}
+          </Link>
         </div>
         {acesso.admin && (
           <div className="flex flex-wrap items-center gap-2">

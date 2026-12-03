@@ -2852,7 +2852,8 @@
       "verMembro": "Back to member view",
       "aPreVer": "You are seeing the page as a non-member sees it."
     },
-    "aviso": "This is Tiago Costa's personal portfolio, shared for educational purposes. It is not a recommendation to buy or sell nor investment advice: everyone has different goals, time horizon and risk tolerance, and investing can mean losing money."
+    "aviso": "This is Tiago Costa's personal portfolio, shared for educational purposes. It is not a recommendation to buy or sell nor investment advice: everyone has different goals, time horizon and risk tolerance, and investing can mean losing money.",
+    "regras": "The rules behind every decision are in my ebook →"
   },
   "carteiraAdmin": {
     "title": "Portfolio · log a move",

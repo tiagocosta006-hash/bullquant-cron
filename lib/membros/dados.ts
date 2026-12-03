@@ -155,6 +155,16 @@ export function ficheiroValido(texto: string): string | null {
   }
 }
 
+/**
+ * Capa: https, ou uma imagem servida pelo próprio site ("/membros/…"), como as
+ * capas do ebook em public/. Nunca "//…" (seria outro domínio).
+ */
+export function capaValida(texto: string): string | null {
+  const t = texto.trim()
+  if (/^\/[^/\\]/.test(t) && !/\s/.test(t)) return t
+  return ficheiroValido(t)
+}
+
 /** Logos das empresas das análises (capas das filas). Ticker → URL ou null. */
 export async function logosDe(tickers: (string | null)[]): Promise<Record<string, string | null>> {
   const lista = [...new Set(tickers.filter((t): t is string => !!t))]

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma"
 import { getUser } from "@/lib/supabase/server"
 import { isPulseAdmin } from "@/lib/pulse/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { extrairYoutubeId, ficheiroValido } from "@/lib/membros/dados"
+import { capaValida, extrairYoutubeId, ficheiroValido } from "@/lib/membros/dados"
 import { enviarWebhook } from "@/lib/carteira/discord"
 import { mensagemConteudo, webhookMembros } from "@/lib/membros/discord"
 
@@ -96,7 +96,7 @@ export async function guardarConteudo(_prev: EstadoConteudo, form: FormData): Pr
   if (youtubeTexto && !youtubeId) return { ok: false, erro: "youtube" }
   const audioUrl = audioTexto ? ficheiroValido(audioTexto) : null
   if (audioTexto && !audioUrl) return { ok: false, erro: "audio" }
-  const capaUrl = capaTexto ? ficheiroValido(capaTexto) : null
+  const capaUrl = capaTexto ? capaValida(capaTexto) : null
   if (capaTexto && !capaUrl) return { ok: false, erro: "capa" }
 
   const duracao = lerDuracao(texto(form, "duracao"))
@@ -267,7 +267,7 @@ export async function guardarSerie(_prev: EstadoSerie, form: FormData): Promise<
   const ordem = Number(texto(form, "ordem") || "0")
   if (titulo.length < 2 || titulo.length > 80) return { ok: false, erro: "serieTitulo" }
   if (descricao.length < 10 || descricao.length > 400) return { ok: false, erro: "serieDescricao" }
-  const capaUrl = capaTexto ? ficheiroValido(capaTexto) : null
+  const capaUrl = capaTexto ? capaValida(capaTexto) : null
   if (capaTexto && !capaUrl) return { ok: false, erro: "capa" }
   if (!Number.isInteger(ordem)) return { ok: false, erro: "geral" }
   const slug = slugDe(titulo)

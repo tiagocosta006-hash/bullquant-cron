@@ -2852,7 +2852,8 @@
       "verMembro": "Voltar à vista de membro",
       "aPreVer": "Estás a ver a página como a vê quem não é membro."
     },
-    "aviso": "Esta é a carteira pessoal do Tiago Costa, partilhada com fins educativos. Não é uma recomendação de compra ou venda nem aconselhamento de investimento: cada pessoa tem objetivos, prazo e tolerância ao risco diferentes, e investir pode implicar perder dinheiro."
+    "aviso": "Esta é a carteira pessoal do Tiago Costa, partilhada com fins educativos. Não é uma recomendação de compra ou venda nem aconselhamento de investimento: cada pessoa tem objetivos, prazo e tolerância ao risco diferentes, e investir pode implicar perder dinheiro.",
+    "regras": "As regras por trás de cada decisão estão no meu ebook →"
   },
   "carteiraAdmin": {
     "title": "Carteira · registar movimento",

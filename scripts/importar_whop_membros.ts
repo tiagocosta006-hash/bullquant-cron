@@ -1,6 +1,6 @@
 /**
  * Importa para a plataforma TCValue (/membros) o conteúdo que estava na Whop
- * do TCValue Group e os vídeos e lives PÚBLICOS do canal do YouTube
+ * do TC Value Group e os vídeos e lives PÚBLICOS do canal do YouTube
  * (levantado a 2/12/2026 pela API da Whop e pelo YouTube).
  *
  * Idempotente: séries por `slug`, conteúdos por `id` fixo ("whop_<lição>"),
@@ -19,7 +19,7 @@ const ESCONDIDO = new Date("2099-01-01T08:00:00Z")
 const dia = (d: string) => new Date(`${d}T08:00:00Z`)
 
 const SERIES = [
-  { slug: "comeca-aqui", titulo: "Começa aqui", ordem: 0, descricao: "Conhece o TCValue Group: o que é, para quem é e como tirar partido de tudo o que está aqui dentro." },
+  { slug: "comeca-aqui", titulo: "Começa aqui", ordem: 0, descricao: "Conhece o TC Value Group: o que é, para quem é e como tirar partido de tudo o que está aqui dentro." },
   { slug: "mercado-na-estrada", titulo: "Mercado na Estrada", ordem: 1, descricao: "Mini podcast gravado no carro: aproveito o tempo parado no trânsito para refletir sobre os mercados financeiros e a economia." },
   { slug: "a-minha-jornada", titulo: "A Minha Jornada nos Investimentos", ordem: 2, descricao: "A minha carteira por dentro: o que tenho, porque comprei cada empresa e como a vou acompanhando." },
   { slug: "lives", titulo: "Lives", ordem: 3, descricao: "As gravações das lives do grupo, com as perguntas da comunidade." },
@@ -43,7 +43,7 @@ type Item = {
 const ITENS: Item[] = [
   {
     id: "whop_lesn_jsL88Xm0XCiRg", serie: "comeca-aqui", episodio: 1, tipo: "VIDEO",
-    titulo: "O que é o TCValue Group (e para quem é)",
+    titulo: "O que é o TC Value Group (e para quem é)",
     resumo: "O que é o projeto, como trabalho as análises e o que está incluído para quem entra.",
     youtubeId: "GuHs48o5o88", duracaoSeg: 873, publicadoEm: dia("2026-09-13"),
   },

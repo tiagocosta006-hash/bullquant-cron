@@ -203,7 +203,7 @@
     "pricing": {
       "eyebrow": "Planos",
       "title": "Dois planos, todas as ferramentas.",
-      "subtitle": "A plataforma inteira desde 7 € por mês, ou com a comunidade TCValue Group por 9,97 €, com os primeiros {dias} dias grátis. Cancelas quando quiseres.",
+      "subtitle": "A plataforma inteira desde 7 € por mês, ou com a comunidade TC Value Group por 9,97 €, com os primeiros {dias} dias grátis. Cancelas quando quiseres.",
       "pro": {
         "name": "Pro",
         "badge": "Acesso completo",
@@ -411,7 +411,7 @@
       "pricing": {
         "titleLead": "{preco} € por mês.",
         "titleAccent": "Uns {cents} cêntimos por dia.",
-        "subtitle": "O PRO dá-te a plataforma inteira. Com a comunidade TCValue Group são {comunidade} € por mês, com os primeiros {dias} dias grátis.",
+        "subtitle": "O PRO dá-te a plataforma inteira. Com a comunidade TC Value Group são {comunidade} € por mês, com os primeiros {dias} dias grátis.",
         "factsLabel": "Condições da subscrição",
         "facts": {
           "cancel": "Cancelas na Whop quando quiseres. O PRO fica ativo até ao fim do mês pago.",
@@ -433,7 +433,7 @@
         },
         "plans": {
           "q": "Qual é a diferença entre os dois planos?",
-          "a": "As ferramentas são as mesmas. O PRO ({preco} €/mês) dá-te a plataforma inteira. O PRO + Comunidade ({comunidade} €/mês, com os primeiros {dias} dias grátis) junta o acesso à comunidade TCValue Group no Discord: dossiers de negócio de empresas cotadas, notas de mercado semanais e canais fechados com dúvidas respondidas pelo Tiago."
+          "a": "As ferramentas são as mesmas. O PRO ({preco} €/mês) dá-te a plataforma inteira. O PRO + Comunidade ({comunidade} €/mês, com os primeiros {dias} dias grátis) junta o acesso à comunidade TC Value Group no Discord: dossiers de negócio de empresas cotadas, notas de mercado semanais e canais fechados com dúvidas respondidas pelo Tiago."
         }
       },
       "final": {
@@ -904,7 +904,7 @@
     "compound": "Juro Composto",
     "carteira": "Carteira do Tiago",
     "carteiraShort": "Carteira",
-    "membros": "TCValue Group",
+    "membros": "TC Value Group",
     "membrosShort": "Membros"
   },
   "login": {
@@ -2899,9 +2899,9 @@
     "voltar": "Ver a página da carteira"
   },
   "membros": {
-    "metaTitle": "TCValue Group · Área de membros",
+    "metaTitle": "TC Value Group · Área de membros",
     "metaDescription": "Os vídeos, as análises de empresas e a carteira do Tiago Costa, num só sítio, para os membros do grupo.",
-    "title": "TCValue Group",
+    "title": "TC Value Group",
     "subtitle": "Os meus vídeos, as minhas análises de empresas e a minha carteira, num só sítio.",
     "eyebrowMembro": "Membro do grupo",
     "eyebrowTapada": "Só para membros",
@@ -2973,7 +2973,7 @@
       "ultimo": "O mais recente: {titulo}"
     },
     "bemvindo": {
-      "titulo": "Bem-vindo ao TCValue Group",
+      "titulo": "Bem-vindo ao TC Value Group",
       "texto": "Já tens acesso a tudo: vídeos, análises e a carteira. Entra também no Discord do grupo.",
       "discord": "Entrar no Discord"
     },

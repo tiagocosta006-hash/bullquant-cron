@@ -38,7 +38,7 @@ export default async function TCValueLayout({ children }: { children: React.Reac
         <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-8 text-sm text-muted-foreground md:px-8">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <p>
-              <span className="font-semibold text-foreground">TCValue Group</span> · {t("rodape.feito")}{" "}
+              <span className="font-semibold text-foreground">TC Value Group</span> · {t("rodape.feito")}{" "}
               <Link href="/dashboard" className="text-foreground hover:text-primary">BullValue</Link>
             </p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

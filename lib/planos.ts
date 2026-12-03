@@ -14,7 +14,7 @@ export const PLANOS: Record<PlanoId, { whopPlano: string; whopProduto: string; p
   /** Só a plataforma. Produto "BullValue PRO" (oculto na loja da Whop). */
   pro: { whopPlano: "plan_5qUb5vb35EzYM", whopProduto: "prod_IqTFWobXaDpeN", preco: 7, meses: 1 },
   /**
-   * Plataforma + comunidade TCValue Group. Produto "TCosta Group" (o da comunidade, que também dá PRO).
+   * Plataforma + comunidade TC Value Group. Produto "TCosta Group" (o da comunidade, que também dá PRO).
    * Primeiros 7 dias grátis: tem de ser igual ao trial_period_days do plano na Whop.
    */
   comunidade: { whopPlano: "plan_pN9S9ki0o3vhI", whopProduto: "prod_48E2j9tWRNacG", preco: 9.97, meses: 1, diasGratis: 7 },

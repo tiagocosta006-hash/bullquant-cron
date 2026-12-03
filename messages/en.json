@@ -202,7 +202,7 @@
     "pricing": {
       "eyebrow": "Plans",
       "title": "Two plans, every tool.",
-      "subtitle": "The whole platform from €7 a month, or with the TCValue Group community for €9.97, with the first {dias} days free. Cancel whenever you want.",
+      "subtitle": "The whole platform from €7 a month, or with the TC Value Group community for €9.97, with the first {dias} days free. Cancel whenever you want.",
       "pro": {
         "name": "Pro",
         "badge": "Full access",
@@ -411,7 +411,7 @@
       "pricing": {
         "titleLead": "€{preco} a month.",
         "titleAccent": "About {cents} cents a day.",
-        "subtitle": "PRO gives you the whole platform. With the TCValue Group community it is €{comunidade} a month, with the first {dias} days free.",
+        "subtitle": "PRO gives you the whole platform. With the TC Value Group community it is €{comunidade} a month, with the first {dias} days free.",
         "factsLabel": "Subscription terms",
         "facts": {
           "cancel": "Cancel on Whop whenever you want. PRO stays active until the end of the paid month.",
@@ -433,7 +433,7 @@
         },
         "plans": {
           "q": "What's the difference between the two plans?",
-          "a": "The tools are the same. PRO (€{preco}/month) gives you the whole platform. PRO + Community (€{comunidade}/month, first {dias} days free) adds access to the TCValue Group community on Discord: business dossiers on listed companies, weekly market notes and private channels where Tiago answers questions."
+          "a": "The tools are the same. PRO (€{preco}/month) gives you the whole platform. PRO + Community (€{comunidade}/month, first {dias} days free) adds access to the TC Value Group community on Discord: business dossiers on listed companies, weekly market notes and private channels where Tiago answers questions."
         }
       },
       "final": {
@@ -904,7 +904,7 @@
     "compound": "Compound Interest",
     "carteira": "Tiago's portfolio",
     "carteiraShort": "Portfolio",
-    "membros": "TCValue Group",
+    "membros": "TC Value Group",
     "membrosShort": "Members"
   },
   "login": {
@@ -2899,9 +2899,9 @@
     "voltar": "Open the portfolio page"
   },
   "membros": {
-    "metaTitle": "TCValue Group · Members area",
+    "metaTitle": "TC Value Group · Members area",
     "metaDescription": "Tiago Costa's videos, company analyses and portfolio, in one place, for group members.",
-    "title": "TCValue Group",
+    "title": "TC Value Group",
     "subtitle": "My videos, my company analyses and my portfolio, in one place.",
     "eyebrowMembro": "Group member",
     "eyebrowTapada": "Members only",
@@ -2973,7 +2973,7 @@
       "ultimo": "Latest: {titulo}"
     },
     "bemvindo": {
-      "titulo": "Welcome to TCValue Group",
+      "titulo": "Welcome to TC Value Group",
       "texto": "You now have access to everything: videos, analyses and the portfolio. Join the group's Discord too.",
       "discord": "Join the Discord"
     },

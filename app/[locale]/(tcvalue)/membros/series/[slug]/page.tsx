@@ -12,7 +12,7 @@ type Params = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params
   const s = await lerSerie(slug)
-  return { title: s?.titulo ?? "TCValue Group", description: s?.descricao, robots: { index: false, follow: false } }
+  return { title: s?.titulo ?? "TC Value Group", description: s?.descricao, robots: { index: false, follow: false } }
 }
 
 export const dynamic = "force-dynamic"

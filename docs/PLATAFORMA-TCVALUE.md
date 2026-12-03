@@ -1,6 +1,6 @@
 # Plataforma TCValue (`feat/carteira-tiago`)
 
-Nota técnica para o Alex e o Nando sobre a integração da plataforma **TCValue Group** dentro da BullValue.
+Nota técnica para o Alex e o Nando sobre a integração da plataforma **TC Value Group** dentro da BullValue.
 
 ---
 
@@ -78,7 +78,7 @@ Em resumo:
 - `app/[locale]/(app)/admin/carteira/page.tsx` — Atualiza o link de retorno para `/membros/carteira`.
 - `app/[locale]/(app)/stock/[ticker]/page.tsx` — Adiciona `<AvisoAnaliseEmpresa ticker={company.ticker} />`.
 - `components/carteira/CarteiraFechada.tsx` — Atualiza o `redirect` do login para `/membros/carteira`.
-- `components/layout/TopNav.tsx` — Substitui a entrada `Carteira` (`/carteira`) por `TCValue Group` (`/membros`).
+- `components/layout/TopNav.tsx` — Substitui a entrada `Carteira` (`/carteira`) por `TC Value Group` (`/membros`).
 - `components/layout/CommandMenu.tsx` — Adiciona `/membros` e atualiza o atalho da carteira para `/membros/carteira`.
 - `lib/carteira/discord.ts` — Atualiza `urlCarteira` para apontar para `/membros/carteira`.
 - `messages/pt.json` e `messages/en.json` — Adiciona traduções para `nav.membros`, `tcvalue`, `membros` e `membrosAdmin`.
@@ -121,7 +121,7 @@ Aplicar o ficheiro [`prisma/sql/2026-12-02_membro_conteudos.sql`](../prisma/sql/
 
 ## 7. Mudanças visíveis para quem já usa
 
-- No menu principal da BullValue (`TopNav` e `messages/pt.json`), o item **Carteira** (`/carteira`) passa a ser **TCValue Group** (`/membros`).
+- No menu principal da BullValue (`TopNav` e `messages/pt.json`), o item **Carteira** (`/carteira`) passa a ser **TC Value Group** (`/membros`).
 - No `CommandMenu`, passam a existir as entradas `/membros` e `/membros/carteira`.
 - O endereço antigo `/carteira` (incluindo `?ver=...`) **redireciona** automaticamente para `/membros/carteira`, mantendo links antigos (Discord, favoritos, partilhas) funcionais.
 - Nas páginas de ações (`/stock/[ticker]`), aparece um banner discreto a indicar quando existem análises/vídeos de membros para essa empresa.
@@ -133,7 +133,7 @@ Aplicar o ficheiro [`prisma/sql/2026-12-02_membro_conteudos.sql`](../prisma/sql/
 1. Abrir o **SQL Editor do Supabase** (produção) e executar **só** `prisma/sql/2026-12-03_plataforma_tcvalue.sql` (carteira + membros + séries + `publico`, numa transação; testado contra o schema do main). Substitui os três `2026-12-02*_membro_*.sql`. **Não** correr `prisma db push` nem `prisma migrate`.
 2. Confirmar as variáveis de ambiente em produção: definir `DISCORD_MEMBROS_WEBHOOK` (opcional; sem ela usa `DISCORD_CARTEIRA_PRIVADO_WEBHOOK`) e garantir que `DEV_UNLOCK_PRO` não está ativo.
 3. Fazer build/deploy do ramo `feat/carteira-tiago` (o `prisma generate` deve refletir `MembroConteudo` e o `next.config.ts` atualiza o CSP).
-4. Validar no browser: `/membros` abre com o layout escuro TCValue, o menu da BullValue mostra **TCValue Group**, e `/carteira` redireciona para `/membros/carteira`.
+4. Validar no browser: `/membros` abre com o layout escuro TCValue, o menu da BullValue mostra **TC Value Group**, e `/carteira` redireciona para `/membros/carteira`.
 5. Validar segurança sem sessão (janela anónima ou `curl` a `/membros` e `/membros/<id>`): confirmar que não existem `youtubeId`, `corpo` nem `ficheiroUrl` no HTML.
 
 ---

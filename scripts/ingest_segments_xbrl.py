@@ -1143,13 +1143,14 @@ def _corrigir_trocas_emissor(linhas: list) -> list:
     for menor, maior in _TROCAS_EMISSOR:
         vals = {}
         for l in linhas:
-            if len(l["d"]) == 1 and l["v"] is not None:
+            if len(l["d"]) == 1 and l["v"] is not None and l["v"] > 0 and _is_revenue_concept(l["c"]):
                 m = next(iter(l["d"].values()))
                 if m in (menor, maior):
                     vals.setdefault((l["c"], l["s"], l["e"]), {})[m] = l["v"]
-        trocado = any(v.get(menor) is not None and v.get(maior) is not None and v[menor] > v[maior]
-                      for v in vals.values())
-        if not trocado:
+        pares = [v for v in vals.values() if menor in v and maior in v]
+        # Todos os pares de receita invertidos, não só um: uma linha solta não
+        # vira o filing inteiro.
+        if not pares or not all(v[menor] > v[maior] for v in pares):
             continue
         par = {menor: maior, maior: menor}
         linhas = [{**l, "d": {k: par.get(m, m) for k, m in l["d"].items()}} for l in linhas]

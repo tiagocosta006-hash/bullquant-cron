@@ -10,10 +10,8 @@ export async function EntradaTCValue({ modo }: { modo: "login" | "registo" }) {
   return (
     <div className="mb-8 overflow-hidden rounded-2xl bg-[#0a0b0e] p-5 text-white shadow-lg shadow-black/10 sm:mx-auto sm:w-full sm:max-w-sm">
       <div className="flex items-center gap-2.5">
-        <span className="flex size-9 items-center justify-center rounded-md bg-[#e5483b] text-sm font-black tracking-tight">TC</span>
-        <span className="text-lg font-extrabold tracking-tight">
-          Value <span className="text-sm font-semibold text-white/60">Group</span>
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/membros/marca/tcvalue-group-branco.webp" alt="TC Value Group" width={273} height={96} className="h-10 w-auto" />
       </div>
       <p className="mt-3 text-sm leading-relaxed text-white/80">{modo === "login" ? t("login") : t("registo")}</p>
       <p className="mt-2 text-xs text-white/50">{t("mesmaConta")}</p>

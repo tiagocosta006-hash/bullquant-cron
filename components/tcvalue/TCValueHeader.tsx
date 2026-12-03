@@ -48,10 +48,10 @@ export function TCValueHeader({
     >
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-4 md:px-8">
         <Link href="/membros" className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring" aria-label={t("marcaAria")}>
-          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-black tracking-tight text-white">TC</span>
-          <span className="text-lg font-extrabold tracking-tight text-white">
-            Value<span className="ml-1.5 hidden text-xs font-medium text-white/50 lg:inline">{t("porTiago")}</span>
-          </span>
+          {/* Logo do TC Value Group (versão horizontal a branco, feita a partir do logo original). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/membros/marca/tcvalue-group-branco.webp" alt="" width={273} height={96} className="h-10 w-auto" />
+          <span className="hidden text-xs font-medium text-white/50 lg:inline">{t("porTiago")}</span>
         </Link>
 
         <nav aria-label={t("nav.aria")} className="hidden items-center gap-5 md:flex">

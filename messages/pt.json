@@ -3145,5 +3145,12 @@
       "registo": "Cria a conta, ativa o grupo e entras logo na plataforma: vídeos, análises e a minha carteira.",
       "mesmaConta": "A conta é a mesma da BullValue (o PRO vem incluído)."
     }
+  },
+  "notasValor": {
+    "correcao": "Valor corrigido",
+    "definicao": "Nota de definição",
+    "reexpressao": "Valor reexpresso",
+    "ia": "Correção identificada com IA e verificada no relatório oficial da empresa.",
+    "verRelatorio": "Ver o relatório na SEC"
   }
 }

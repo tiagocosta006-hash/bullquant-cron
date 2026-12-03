@@ -3145,5 +3145,12 @@
       "registo": "Create your account, activate the group and go straight into the platform: videos, analyses and my portfolio.",
       "mesmaConta": "It's the same account as BullValue (PRO included)."
     }
+  },
+  "notasValor": {
+    "correcao": "Corrected value",
+    "definicao": "Definition note",
+    "reexpressao": "Restated value",
+    "ia": "Correction identified with AI and verified against the company's official filing.",
+    "verRelatorio": "View the filing on the SEC"
   }
 }

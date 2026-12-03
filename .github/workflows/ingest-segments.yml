@@ -33,16 +33,20 @@ jobs:
     steps:
       # O workflow_run dispara todos os dias (segue o cron diário do ingest de
       # fundamentals), mas esta passagem lê ~54 filings por empresa e demora
-      # horas. Os 10-K/10-Q não mudam de um dia para o outro, logo basta ao
-      # sábado. Acionamento manual corre sempre.
-      - name: Gate semanal
+      # horas. Os 10-K/10-Q não mudam de um dia para o outro: basta à quarta e
+      # ao sábado. Duas vezes por semana e não uma porque o GitHub apaga caches
+      # sem uso há 7 dias — de sábado a sábado a cache dos filings podia
+      # desaparecer e a passagem voltava a ler tudo (mais de 6 h, nunca acaba).
+      # Acionamento manual corre sempre.
+      - name: Gate bissemanal
         id: gate
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "6" ]; then
+          dia="$(date -u +%u)"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$dia" = "3" ] || [ "$dia" = "6" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Não é sábado — passagem de segmentos ignorada."
+            echo "Não é quarta nem sábado — passagem de segmentos ignorada."
           fi
 
       - uses: actions/checkout@v4
@@ -59,14 +63,33 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: pip install -r scripts/requirements.txt
 
+      # Cache por filing do ingest_segments_xbrl.py: cada 10-K/10-Q só é lido
+      # uma vez. Guarda-se SEMPRE (mesmo com falha ou timeout), para que a
+      # primeira passagem de 10 anos possa ficar a meio e continuar no sábado
+      # seguinte sem repetir o que já leu.
+      - name: Restaurar cache dos segmentos
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: scripts/.cache/segmentos
+          key: segmentos-${{ github.run_id }}
+          restore-keys: segmentos-
+
       - name: Run segment ingest
         if: steps.gate.outputs.run == 'true'
         env:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           SEC_IDENTITY: ${{ secrets.SEC_IDENTITY }}
         run: |
-          python scripts/ingest_segments_xbrl.py \
+          python scripts/ingest_segments_xbrl.py --max-minutes 300 \
             ${{ inputs.tickers && format('--tickers {0}', inputs.tickers) || '' }}
+
+      - name: Guardar cache dos segmentos
+        if: always() && steps.gate.outputs.run == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: scripts/.cache/segmentos
+          key: segmentos-${{ github.run_id }}
 
       # O Q4 não tem 10-Q próprio (a SEC não o exige, porque nesse período as
       # empresas entregam o 10-K), logo não há facto XBRL trimestral para ele e
@@ -89,13 +112,3 @@ jobs:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           SEC_IDENTITY: ${{ secrets.SEC_IDENTITY }}
         run: python scripts/backfill_minority_interest.py --tenks 9 --tenqs 24
-
-      # O cargo do insider não vem no plano gratuito do Finnhub e é ele que dá
-      # sinal à transação — uma venda do CEO não é uma venda de um diretor
-      # qualquer. Vem dos Formulários 4 da SEC.
-      - name: Fill insider titles
-        if: steps.gate.outputs.run == 'true'
-        env:
-          DIRECT_URL: ${{ secrets.DIRECT_URL }}
-          SEC_IDENTITY: ${{ secrets.SEC_IDENTITY }}
-        run: python scripts/fill_insider_titles.py

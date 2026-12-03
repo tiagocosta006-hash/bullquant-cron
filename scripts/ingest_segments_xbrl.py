@@ -56,7 +56,40 @@ DIRECT_URL = os.getenv("DIRECT_URL")
 if not DIRECT_URL:
     sys.exit("DIRECT_URL não definida")
 
-IDENTITY = os.getenv("SEC_IDENTITY", "Tiago Costa costa@engimov.pt")
+IDENTITY = os.getenv("SEC_IDENTITY") or os.getenv("SEC_USER_AGENT") or "BullValue admin@bullocracy.com"
+
+# Cache por filing (19/11): cada 10-K/10-Q é lido UMA vez e o resultado fica em
+# scripts/.cache/segmentos/<cik>.json. Antes, cada sábado voltava a descarregar
+# os mesmos ~11 XBRL por empresa (≈5 800 downloads) e, por isso mesmo, só se
+# lia o fim do histórico (3 10-K → ~5 anos). Com a cache, a primeira passagem
+# vai buscar 10 anos e as seguintes só leem os filings novos.
+# A cache guarda os FACTOS de cada filing (snapshot_filing), não o resultado:
+# mudar a lógica das partições não obriga a descarregar nada outra vez. Só
+# mudar o que snapshot_filing guarda exige subir EXTRATOR_VERSAO.
+EXTRATOR_VERSAO = 3  # 3: snapshot guarda a hierarquia dos membros ("filhos")
+CACHE_SEG = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "segmentos")
+
+
+def _cache_ler(cik) -> dict:
+    p = os.path.join(CACHE_SEG, f"{int(cik)}.json.gz")
+    try:
+        import gzip
+        d = json.load(gzip.open(p, "rt"))
+        if d.get("versao") == EXTRATOR_VERSAO:
+            return d.get("filings", {})
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def _cache_gravar(cik, filings: dict) -> None:
+    os.makedirs(CACHE_SEG, exist_ok=True)
+    import gzip
+    p = os.path.join(CACHE_SEG, f"{int(cik)}.json.gz")
+    tmp = p + ".tmp"
+    with gzip.open(tmp, "wt") as fh:
+        json.dump({"versao": EXTRATOR_VERSAO, "filings": filings}, fh, separators=(",", ":"))
+    os.replace(tmp, p)
 
 import edgar  # noqa: E402  (set_identity tem de correr antes de qualquer fetch)
 edgar.set_identity(IDENTITY)
@@ -173,7 +206,7 @@ _NON_REVENUE_TOKENS = ("gross", "intersegment", "toothersegments")
 # membro para a receita e para o respetivo custo, e o terseLabel do linkbase vem
 # na versão de custo ("Cost of subscription and maintenance revenue") — o VALOR
 # está certo, o rótulo é que engana.
-_COST_LABEL_TOKENS = ("cost of", "cost and expense", "expense")
+_COST_LABEL_TOKENS = ("cost of", "cost and expense", "expense", "liabilit")
 
 # Tokens que denunciam um eixo geográfico disfarçado de segmento operacional.
 # A Apple reporta os segmentos ASC 280 por região, pelo que o eixo "segment"
@@ -188,6 +221,17 @@ _GEO_TOKENS = (
 )
 
 RECONCILE_TOL = 0.02  # ±2%, igual ao componente R do SDQI em validate_segments.py
+# Fatia com OUTRO eixo fixado num membro (UNH: clientes externos; NFLX: streaming):
+# é aí que aparecem coincidências — a CAT 2023 juntou as parcelas da América do
+# Norte com o total da América do Norte e deu 67,7 contra 67,1 mM de receita
+# (0,9%). Uma repartição verdadeira numa fatia destas fecha quase exata.
+RECONCILE_TOL_FATIA = 0.005
+# Membros que são agregados de outros e nunca uma fatia: "Reportable segment net
+# sales" (MDT), "Segments Excluding All Other Segments" (CAT), "Total ...".
+_AGREGADO = _re.compile(r"\bexcluding\b|\breportable segments?\b.*\b(sales|revenues?)\b|^\s*total\b|"
+                        r"\ball segments\b|\bsegments? total\b", _re.I)
+
+TOL_HIERARQUIA = 0.001
 
 _TERSE = "http://www.xbrl.org/2003/role/terseLabel"
 _PLAIN = "http://www.xbrl.org/2003/role/label"
@@ -262,17 +306,37 @@ def _total_concepts_from_calculation(xbrl):
     return out
 
 
-def _member_label(xbrl, member_id: str) -> str:
+_NS_PADRAO = ("us-gaap:", "srt:", "country:", "ifrs-full:", "dei:", "stpr:", "currency:")
+
+
+def _rotulos_do_xbrl(xbrl, membros) -> dict:
+    """{membro: {"terse": ..., "plain": ...}} tirado do label linkbase do filing."""
+    out = {}
+    cat = xbrl.element_catalog or {}
+    for mid in membros:
+        el = cat.get((mid or "").replace(":", "_", 1))
+        labels = getattr(el, "labels", None) or {}
+        out[mid] = {"terse": labels.get(_TERSE), "plain": labels.get(_PLAIN)}
+    return out
+
+
+def _member_label(rotulos: dict, member_id: str) -> str:
     """Rótulo humano de um membro, tirado do label linkbase do próprio filing.
 
     Não se usa a coluna `dimension_member_label` do dataframe porque, quando um
     facto tem dois eixos (segmento + consolidação), ela traz o rótulo do eixo
     errado — no JPM os três segmentos vinham todos como "Operating Segments".
+
+    Membros da taxonomia PADRÃO (country:US, srt:EuropeMember) usam o rótulo
+    normal: o "terse" deles é partilhado por todas as tabelas do filing e pode
+    vir de outra — a CAT tinha country:US com terse "U.S. pensions". Nos membros
+    próprios da empresa o terse é o mais limpo ("Americas" vs "Americas Segment").
     """
-    key = (member_id or "").replace(":", "_", 1)
-    el = (xbrl.element_catalog or {}).get(key)
-    labels = getattr(el, "labels", None) or {}
-    for role in (_TERSE, _PLAIN):
+    labels = (rotulos or {}).get(member_id) or {}
+    # Só os PAÍSES (country:US) — nos membros us-gaap/srt o terse é o que a
+    # empresa escolheu ("Other revenue" na Visa; o rótulo padrão é "Service, Other").
+    ordem = ("plain", "terse") if (member_id or "").startswith("country:") else ("terse", "plain")
+    for role in ordem:
         lab = labels.get(role)
         if not lab:
             continue
@@ -296,7 +360,53 @@ def _looks_geographic(labels) -> bool:
     return hits >= max(2, (len(labels) + 1) // 2)
 
 
-def _candidate_partitions(vals, allowed, total):
+def _cortes_da_hierarquia(vals, filhos, total):
+    """Partições tiradas da hierarquia declarada pela empresa (ver
+    _hierarquia_membros): as FOLHAS (membros sem filhos presentes). Só as
+    folhas: o corte de cima mudava o sentido da série (Autodesk 2018 passava de
+    famílias de produto a subscrição/manutenção). Os membros soltos — fora de qualquer árvore, como
+    "Gross sales" ou "Net product sales" na BMS — só entram se, juntando até dois
+    deles, a conta fechar com o total.
+
+    BMS 2025: folhas = 19 medicamentos (48,20 mM, receita 48,19) — antes, com os
+    subtotais misturados, a soma dava 234 mM e o ano ficava sem repartição."""
+    if not filhos or total <= 0:
+        return []
+    por_mid = {v[1]: k for k, v in vals.items()}
+    presentes = set(por_mid)
+    pais = {}
+    for p, fs in filhos.items():
+        if p in presentes:
+            for f in fs:
+                if f in presentes:
+                    pais.setdefault(f, set()).add(p)
+    com_filhos = {p for p, fs in filhos.items() if p in presentes and any(f in presentes for f in fs)}
+    na_arvore = com_filhos | set(pais)
+    if not com_filhos:
+        return []
+    soltos = [m for m in presentes if m not in na_arvore]
+    folhas = [m for m in na_arvore if m not in com_filhos]
+    from itertools import combinations
+    out = []
+    for base in (folhas,):
+        for n in range(0, min(2, len(soltos)) + 1):
+            for extra in combinations(soltos, n):
+                ms = list(base) + list(extra)
+                if len(ms) < 2:
+                    continue
+                cand = {por_mid[m]: vals[por_mid[m]][0] for m in ms}
+                # Quase ao cêntimo: com ±0,5% a WEC perdia as eliminações
+                # (-0,43 mM) e o "Non-Utility" (+0,47) — que se anulam.
+                if abs(sum(cand.values()) - total) / total <= TOL_HIERARQUIA:
+                    out.append(cand)
+                    break
+            else:
+                continue
+            break
+    return out
+
+
+def _candidate_partitions(vals, allowed, total, filhos=None, hier_primeiro=True):
     """Gera partições candidatas por ordem de preferência.
 
     `vals` é {label: (valor, member_id)}. O domínio do XBRL costuma listar as
@@ -304,10 +414,35 @@ def _candidate_partitions(vals, allowed, total):
     omite o Corporate, pelo que a partição do domínio fica a faltar uma fatia.
     Por isso o domínio é PREFERÊNCIA: se não reconciliar, tenta-se o conjunto
     completo e o conjunto sem membros-total/rollup.
+
+    Primeiro de tudo, os cortes da hierarquia declarada (folhas, depois topo),
+    quando fecham com o total.
     """
     plain = {k: v[0] for k, v in vals.items()}
 
-    cands = []
+    cands = list(_cortes_da_hierarquia(vals, filhos, total))
+    # Primeiro, sem os membros que são agregados: pelo rótulo, ou porque o valor
+    # é a soma de dois ou mais irmãos (subtotal de um grupo de segmentos).
+    agregados = {k for k in plain if _AGREGADO.search(k)}
+    outros = [k for k in plain if k not in agregados]
+    if 3 <= len(outros) <= 12 and total > 0:
+        from itertools import combinations
+        for k in outros:
+            resto = [j for j in outros if j != k]
+            for n in range(2, len(resto) + 1):
+                if any(abs(sum(plain[j] for j in comb) - plain[k]) <= 0.005 * abs(plain[k])
+                       for comb in combinations(resto, n)):
+                    agregados.add(k)
+                    break
+    if agregados:
+        limpo = {k: v for k, v in plain.items() if k not in agregados}
+        if allowed:
+            dom = {k: v[0] for k, v in vals.items() if v[1] in allowed and k not in agregados}
+            if len(dom) >= 2:
+                cands.append(dom)
+        if len(limpo) >= 2:
+            cands.append(limpo)
+        plain = limpo
     if allowed:
         dom = {k: v[0] for k, v in vals.items() if v[1] in allowed}
         if len(dom) >= 2:
@@ -374,69 +509,278 @@ def _axis_row_variants(grp, axis_col, dim_cols):
     reconciliação com o total que decide qual vale.
     """
     others = [c for c in dim_cols if c != axis_col and c not in CONSOLIDATION_AXES]
-    base = grp[grp[axis_col].notna()]
-    for cons_col in CONSOLIDATION_AXES:
-        if cons_col in base.columns:
-            cons = base[cons_col]
-            # Aceita sem qualificador ou explicitamente "segmentos operacionais";
-            # exclui eliminações intersegmento e itens de reconciliação.
-            base = base[cons.isna()
-                        | (cons.map(_norm) == _norm(OPERATING_MEMBER))
-                        | cons.map(lambda v: "OperatingSegments" in str(v))]
-    if len(base) == 0:
-        return
-    if not others:
-        yield base
-        return
-
-    # 1) fatia sem qualquer outro eixo preenchido — o caso simples e mais comum.
-    strict = base[base[others].isna().all(axis=1)]
-    if len(strict):
-        yield strict
-
-    # 2) fixar UM outro eixo num valor e exigir os restantes vazios.
-    for c in others:
-        for v in base[c].dropna().unique():
-            rest = [o for o in others if o != c]
-            sub = base[base[c] == v]
-            if rest:
-                sub = sub[sub[rest].isna().all(axis=1)]
+    todos = grp[grp[axis_col].notna()]
+    # Uma fatia por membro de CONSOLIDAÇÃO, nunca misturadas (19/11): a CAT
+    # publica cada segmento duas vezes — com vendas intersegmento
+    # (OperatingSegmentsMember) e só externas (...ExcludingIntersegmentElimination).
+    # Juntá-las e ficar "com o maior de cada" dava uma repartição que não era
+    # nenhuma das duas. Ordem: só externas, sem qualificador, com intersegmento.
+    cons_cols = [c for c in CONSOLIDATION_AXES if c in todos.columns]
+    fatias_cons = []
+    if cons_cols:
+        cc = cons_cols[0]
+        valores = [None] + sorted({v for v in todos[cc].dropna().unique() if "OperatingSegments" in str(v)},
+                                  key=lambda v: (0 if "Excluding" in str(v) or "External" in str(v) else 1, str(v)))
+        for v in valores:
+            sub = todos[todos[cc].isna()] if v is None else todos[todos[cc] == v]
+            for o in cons_cols[1:]:
+                sub = sub[sub[o].isna()]
             if len(sub):
-                yield sub
+                fatias_cons.append(sub)
+    else:
+        fatias_cons = [todos]
 
-
-def _partition_for_axis(xbrl, grp, axis_col, dim_cols, domain_members, total):
-    """Melhor partição que reconcilia neste eixo, ou None."""
-    if axis_col not in grp.columns:
-        return None
-    allowed = domain_members.get(axis_col)
-
-    for sub in _axis_row_variants(grp, axis_col, dim_cols):
-        sub = sub[sub["concept"].map(_is_revenue_concept)]
-        if len(sub) == 0:
+    for base in fatias_cons:
+        if not others:
+            yield base, False
             continue
-        got = _best_partition(xbrl, sub, axis_col, allowed, total)
-        if got:
-            return got
+        # 1) fatia sem qualquer outro eixo preenchido — o caso simples e mais comum.
+        strict = base[base[others].isna().all(axis=1)]
+        if len(strict):
+            yield strict, False
+        # 2) fixar UM outro eixo num valor e exigir os restantes vazios.
+        for c in others:
+            for v in base[c].dropna().unique():
+                rest = [o for o in others if o != c]
+                sub = base[base[c] == v]
+                if rest:
+                    sub = sub[sub[rest].isna().all(axis=1)]
+                if len(sub):
+                    # Fatia de CLIENTES EXTERNOS (srt:MajorCustomersAxis): é, por
+                    # definição, a repartição da receita consolidada — tolerância
+                    # normal. A UnitedHealth fecha a 0,9% (o resto é rendimento de
+                    # investimentos, fora dos segmentos) e com ±0,5% ficava sem
+                    # repartição nenhuma nos 10 anos.
+                    yield sub, ("externa" if "external" in str(v).lower() else True)
+        # 3) UNIÃO das fatias de um qualificador que ARRUMA o eixo: cada membro
+        #    aparece debaixo de um só valor dele. A Pfizer etiqueta cada
+        #    medicamento com o produto E a unidade (Eliquis ⊂ Primary Care,
+        #    Ibrance ⊂ Oncology): nenhuma fatia sozinha fecha, mas juntas são a
+        #    repartição por produto. Os membros sem qualificador (PfizerCentreOne)
+        #    entram também. Se um membro aparecer em dois valores (o mesmo
+        #    produto partido EUA/resto do mundo), o conceito não serve — somar
+        #    ou escolher um dos dois seria inventar.
+        for sub in _unioes_por_qualificador(base, axis_col, others, strict):
+            yield sub, "uniao"
+
+
+def _unioes_por_qualificador(base, axis_col, others, strict):
+    import pandas as pd
+    preenchidos = base[others].notna()
+    assinaturas = preenchidos.apply(lambda r: tuple(r.values), axis=1)
+    sigs = [s for s in sorted(set(assinaturas)) if any(s)]
+    # Cada combinação de qualificadores à parte e, no fim, TODAS juntas: a
+    # Pfizer 2021 etiqueta os medicamentos da Biopharma com unidade+segmento e
+    # os da Business Innovation só com o segmento — cada grupo sozinho fica curto.
+    grupos = [(base[assinaturas == s], [c for c, on in zip(others, s) if on]) for s in sigs]
+    if len(sigs) > 1:
+        grupos.append((base[assinaturas.map(any)], [c for c in others if any(s[others.index(c)] for s in sigs)]))
+    for sub, cols in grupos:
+        # Duas versões: só a união, e a união + membros sem qualificador. Os
+        # soltos tanto podem ser fatias que faltam (Pfizer 2025: CentreOne) como
+        # agrupamentos transversais (Pfizer 2020: "Total Alliance", "Total
+        # Biosimilars" — produtos que já estão nas unidades).
+        so_uniao, com_soltos = [], []
+        for concept, g in sub.groupby("concept"):
+            # Membro que só aparece numa fatia MAIS fina, e numa só (a AbbVie
+            # etiqueta o Creon só com "EUA" — não o vende fora): esse valor é o
+            # total dele. Sem isto a repartição ficava 2,5% curta.
+            if cols:
+                b = base[(base["concept"] == concept) & ~base[axis_col].isin(g[axis_col])]
+                b = b[b[cols].notna().all(axis=1)]
+                if len(b):
+                    n = b.groupby(axis_col)[axis_col].transform("size")
+                    g = pd.concat([g, b[n == 1]])
+            unicos = g.drop_duplicates([axis_col] + cols)
+            if len(unicos) and unicos.groupby(axis_col).size().max() == 1 and g[cols].drop_duplicates().shape[0] >= 2:
+                so_uniao.append(g)
+                com_soltos.append(g)
+                soltos = strict[(strict["concept"] == concept) & ~strict[axis_col].isin(g[axis_col])]
+                if len(soltos):
+                    com_soltos.append(soltos)
+        if so_uniao:
+            yield pd.concat(so_uniao)
+            if len(com_soltos) > len(so_uniao):
+                yield pd.concat(com_soltos)
+
+
+def _itens_reconciliacao(grp, axis_col, dim_cols):
+    """Factos de reconciliação PUBLICADOS (itens corporativos, eliminações), sem
+    o eixo de segmento: só eixo de consolidação, nada mais. Servem para fechar
+    uma repartição que a empresa fecha com eles (CAT: segmentos externos +
+    "Corporate items" = receita). Nunca se inventa um resíduo."""
+    cons_cols = [c for c in CONSOLIDATION_AXES if c in grp.columns]
+    if not cons_cols or axis_col not in grp.columns:
+        return grp.iloc[0:0]
+    outros = [c for c in dim_cols if c not in cons_cols]
+    r = grp[grp[outros].isna().all(axis=1)] if outros else grp
+    cc = cons_cols[0]
+    return r[r[cc].notna() & ~r[cc].map(lambda v: "OperatingSegments" in str(v)).astype(bool)]
+
+
+def _maior_subconjunto(vals: dict, total: float, tol: float):
+    """Quando o eixo traz DUAS repartições sobrepostas (CAT: EUA + resto do mundo
+    E quatro regiões, todas no mesmo eixo), nenhuma soma do conjunto fecha.
+    Procura o maior subconjunto que fecha com o total; só aceita se for único
+    nesse tamanho (senão não há como saber qual é a repartição certa)."""
+    from itertools import combinations
+    ks = list(vals)
+    if not (3 <= len(ks) <= 14) or total <= 0:
+        return None
+    for n in range(len(ks) - 1, 1, -1):
+        hits = [c for c in combinations(ks, n) if abs(sum(vals[k] for k in c) - total) / total <= tol]
+        if len(hits) == 1:
+            return {k: vals[k] for k in hits[0]}
+        if len(hits) > 1:
+            return None
     return None
 
 
-def _best_partition(xbrl, sub, axis_col, allowed, total):
+def _fatia_juntada(grp, axis_col, dim_cols):
+    """A fatia como era antes de 19/11: sem qualificador de consolidação e
+    "segmentos operacionais" juntos, outros eixos vazios. Último recurso — há
+    empresas que põem um membro numa e os restantes na outra (MDT 2023: os
+    quatro segmentos com OperatingSegmentsMember e "Other" sem qualificador)."""
+    base = grp[grp[axis_col].notna()]
+    for cc in CONSOLIDATION_AXES:
+        if cc in base.columns:
+            c = base[cc]
+            base = base[(c.isna() | c.map(lambda v: "OperatingSegments" in str(v))).astype(bool)]
+    outros = [c for c in dim_cols if c != axis_col and c not in CONSOLIDATION_AXES]
+    return base[base[outros].isna().all(axis=1)] if outros else base
 
+
+def _partition_for_axis(rotulos, grp, axis_col, dim_cols, domain_members, total, filhos=None, hier_primeiro=True):
+    """Melhor partição que reconcilia neste eixo, ou None.
+
+    Duas passagens por TODAS as fatias: primeiro só repartições exatas (±0,5%),
+    depois a melhor aproximada. Uma aproximada numa fatia já não tapa uma
+    exata noutra."""
+    if axis_col not in grp.columns:
+        return None
+    if filhos and not hier_primeiro:
+        # Hierarquia só como RECURSO: primeiro tudo como antes, sem ela.
+        return (_partition_for_axis(rotulos, grp, axis_col, dim_cols, domain_members, total, None)
+                or _partition_for_axis(rotulos, grp, axis_col, dim_cols, domain_members, total, filhos))
+    recon = _itens_reconciliacao(grp, axis_col, dim_cols)
+    allowed = domain_members.get(axis_col)
+    variantes = list(_axis_row_variants(grp, axis_col, dim_cols)) + [(_fatia_juntada(grp, axis_col, dim_cols), False)]
+    variantes = [(sub[sub["concept"].map(_is_revenue_concept)], f) for sub, f in variantes]
+    variantes = [(sub, f) for sub, f in variantes if len(sub)]
+    # As UNIÕES de fatias (28/11) só entram quando as fatias simples não dão
+    # nada, nem aproximado: numa empresa que já tinha repartição, uma união
+    # exata ganhava à aproximada de sempre e mudava o SENTIDO da série (Autodesk
+    # 2018: famílias de produto → subscrição/manutenção).
+    simples = [(sub, f) for sub, f in variantes if f not in ("uniao", "externa")]
+    unioes = [(sub, f) for sub, f in variantes if f == "uniao"]
+    # A fatia de clientes externos vem PRIMEIRO e aceita ±2% logo à cabeça:
+    # sem isto, na UnitedHealth, dois segmentos COM vendas internas
+    # (UnitedHealthcare 344,9 + Optum Health 102,0) fechavam por coincidência
+    # com a receita (447,6) e ganhavam à repartição verdadeira.
+    for sub, fatia in [(sub, f) for sub, f in variantes if f == "externa"]:
+        got = _best_partition(rotulos, sub, axis_col, allowed, total, RECONCILE_TOL, None, False,
+                              filhos, hier_primeiro)
+        if got:
+            return got
+    for grupo in (simples, unioes):
+        for so_exata in (True, False):
+            for sub, fatia in grupo:
+                got = _best_partition(rotulos, sub, axis_col, allowed, total,
+                                      RECONCILE_TOL if fatia in (False, "externa") else RECONCILE_TOL_FATIA,
+                                      None if fatia else recon, so_exata, filhos, hier_primeiro)
+                if got:
+                    return got
+    return None
+
+
+# Nomes fixos para as linhas de reconciliação: o rótulo da taxonomia muda de
+# ano para ano ("Corporate, Non-Segment" / "Segment Reporting, Reconciling Item,
+# Corporate Nonsegment") e partia a série no gráfico.
+_NOME_RECONCILIACAO = (
+    ("CorporateNonSegment", "Corporate"),
+    ("IntersegmentElimination", "Intersegment eliminations"),
+    ("EliminationsAndReconciling", "Eliminations and reconciling items"),
+    ("ReconcilingItems", "Reconciling items"),
+)
+
+
+def _nome_reconciliacao(rotulos, mid):
+    for chave, nome in _NOME_RECONCILIACAO:
+        if chave in (mid or ""):
+            return nome
+    return _member_label(rotulos, mid)
+
+
+def _best_partition(rotulos, sub, axis_col, allowed, total, tol=RECONCILE_TOL, recon=None, so_exata=False,
+                    filhos=None, hier_primeiro=True):
+    """Duas passagens por TODOS os conceitos de receita: primeiro só aceita uma
+    repartição que fecha exata (±0,5%) — sozinha, com itens de reconciliação
+    publicados, ou como o maior subconjunto que fecha —, depois aceita a melhor
+    aproximada (±tol). Antes, a aproximada de um conceito ganhava à exata do
+    conceito seguinte (MDT 2023 perdia "Other Segments")."""
+    from itertools import combinations
+    aproximadas = []
     for concept in sorted(sub["concept"].unique(), key=_concept_rank):
         c_rows = sub[sub["concept"] == concept]
         vals = {}
         for _, r in c_rows.iterrows():
             mid = _norm(r[axis_col])
-            label = _member_label(xbrl, mid)
+            label = _member_label(rotulos, mid)
             v = float(r["numeric_value"])
             # Membro repetido: fica o maior (o outro costuma ser fatia parcial).
             prev = vals.get(label)
             if prev is None or abs(v) > abs(prev[0]):
                 vals[label] = (v, mid)
-        for cand in _candidate_partitions(vals, allowed, total):
-            if abs(sum(cand.values()) - total) / total <= RECONCILE_TOL:
+        # Dois membros com EXATAMENTE o mesmo valor (≠ 0) são o mesmo número
+        # taggado duas vezes — MDT 2025: AllOtherSegments e OtherSegment, ambos
+        # 495 M. Sem isto, tirar um ou outro fechava a conta e a ambiguidade
+        # fazia rejeitar a repartição inteira.
+        # ...mas só quando a repartição COMPLETA não fecha já: a Pfizer 2024 tem
+        # dois medicamentos diferentes com 509 M cada, e apagar um deixava a
+        # soma 1,6% curta e o ano sem repartição por produto.
+        cands_completos = _candidate_partitions(vals, allowed, total, filhos, hier_primeiro)
+        vistos = {}
+        for k in sorted(vals):
+            v0 = vals[k][0]
+            if v0 != 0 and v0 in vistos:
+                del vals[k]
+            else:
+                vistos[v0] = k
+        cands = _candidate_partitions(vals, allowed, total, filhos, hier_primeiro)
+        if any(abs(sum(c.values()) - total) / total <= min(tol, RECONCILE_TOL_FATIA) for c in cands_completos):
+            cands = cands_completos + cands
+        for cand in cands:
+            if abs(sum(cand.values()) - total) / total <= min(tol, RECONCILE_TOL_FATIA):
                 return cand
+        aproximadas += [c for c in cands if abs(sum(c.values()) - total) / total <= tol]
+        # Segmentos + itens de reconciliação publicados (o menor número deles).
+        if recon is not None and len(recon):
+            r_rows = recon[recon["concept"] == concept]
+            itens = {}
+            cc = next((c for c in CONSOLIDATION_AXES if c in r_rows.columns), None) if len(r_rows) else None
+            for _, r in r_rows.iterrows():
+                itens[_nome_reconciliacao(rotulos, _norm(r[cc]))] = float(r["numeric_value"])
+            for cand in cands[:2]:
+                for k in range(1, min(len(itens), 3) + 1):
+                    for comb in combinations(itens, k):
+                        if any(x in cand for x in comb):
+                            continue
+                        soma = sum(cand.values()) + sum(itens[x] for x in comb)
+                        # Itens que pesam mais de 25% não são "reconciliação", são
+                        # as vendas entre segmentos a ser anuladas (UNH: −168 mM) —
+                        # eixos_coerentes deitava a partição fora depois, e o eixo
+                        # ficava vazio em vez de procurar a fatia externa.
+                        if sum(abs(itens[x]) for x in comb) > 0.25 * total:
+                            continue
+                        if abs(soma - total) / total <= RECONCILE_TOL_FATIA:
+                            return {**cand, **{x: itens[x] for x in comb}}
+        # Duas repartições sobrepostas no mesmo eixo: a maior que fecha.
+        plain = {k: v[0] for k, v in vals.items() if not _AGREGADO.search(k)}
+        sub_ok = _maior_subconjunto(plain, total, RECONCILE_TOL_FATIA)
+        if sub_ok:
+            return sub_ok
+    if aproximadas and not so_exata:
+        return min(aproximadas, key=lambda c: abs(sum(c.values()) - total))
     return None
 
 
@@ -471,6 +815,8 @@ def _label_key(label: str) -> str:
             if s.endswith(suf) and len(s) > len(suf) + 1:
                 s = s[: -len(suf)].strip()
                 changed = True
+    # singular/plural é a mesma série ("Other Operating Segment(s)", MDT)
+    s = _re.sub(r"(?<=[a-z]{3})s\b", "", s)
     return _re.sub(r"[^a-z0-9]+", "", s)
 
 
@@ -553,6 +899,46 @@ def canonicalize_labels(merged: dict) -> int:
     return trocas
 
 
+TOL_RECEITA_GRAVADA = 0.10
+_LINHA_RECONCILIACAO = _re.compile(r"\bcorporate\b|eliminat|reconcil|intersegment|unallocated", _re.I)
+
+
+def eixos_coerentes(by_axis, receita):
+    """Só os eixos que se podem mostrar AO LADO da receita gravada.
+
+    O filing reconcilia a partição com o seu próprio total, mas esse total pode
+    ser outro: vendas antes de eliminar as vendas entre segmentos (RSG, COP,
+    SRE: +10–15%), receita com impostos especiais (MO, DEO), ou uma "partição"
+    feita quase só de linhas de reconciliação (TRGP: 'Reconciling items' 22 mM
+    e 'Corporate and Eliminations' −4,9 mM). Um gráfico cuja soma não é a
+    receita que o utilizador vê ao lado engana, por isso:
+      · a soma tem de ficar a ±10% da receita gravada;
+      · linhas corporativas/eliminações/reconciliação não podem pesar >25%.
+    Sem receita gravada não há com que comparar e o eixo passa como está.
+    """
+    if not receita or receita <= 0:
+        return by_axis
+    out = {}
+    for eixo, membros in by_axis.items():
+        if not membros:
+            continue
+        soma = sum(membros.values())
+        if abs(soma / receita - 1) > TOL_RECEITA_GRAVADA:
+            continue
+        recon = sum(abs(v) for k, v in membros.items() if _LINHA_RECONCILIACAO.search(k))
+        if recon > 0.25 * receita:
+            continue
+        out[eixo] = membros
+    # Uma "geografia" com exatamente os mesmos membros de outro eixo é esse
+    # eixo repetido, não uma repartição por regiões: a Arch Capital punha
+    # Mortgage/Insurance/Reinsurance e a Healthpeak Lab/Senior Housing no
+    # gráfico de geografia (o XBRL marca os mesmos membros nos dois eixos).
+    geo = out.get("geography")
+    if geo and any(out.get(e) and set(out[e]) == set(geo) for e in ("segment", "product")):
+        del out["geography"]
+    return out
+
+
 def pick_primary(by_axis):
     """Partição principal para a coluna revenueSegments (mapa plano).
 
@@ -567,24 +953,204 @@ def pick_primary(by_axis):
     return prod or seg or geo
 
 
+_EIXOS_NEGOCIO = ("segment", "product")
+
+
+def eixo_da_empresa(periodos: dict) -> str | None:
+    """O eixo do gráfico "Receitas por Segmento" — UM por empresa, igual em
+    todos os períodos.
+
+    O pick_primary decidia período a período, e em 154 de 513 empresas o
+    gráfico saltava de eixo ao longo dos anos: Coca-Cola com segmentos até 2021
+    e produtos depois, Home Depot com geografia até 2021 e segmentos depois,
+    Netflix com produto em 2019-21 e geografia desde 2022. Barras de anos
+    diferentes deixavam de ser comparáveis e a legenda misturava regiões com
+    produtos (reportado pelo Costa a 2026-11-27).
+
+    `periodos`: {(periodType, periodEnd): by_axis já filtrado por
+    eixos_coerentes}. Decide-se pelos anuais (pelos trimestrais se não houver):
+      1. Só conta um eixo que exista no último período com segmentos — o
+         gráfico tem de chegar ao presente, não acabar em 2021.
+      2. Entre segmento e produto, a regra do pick_primary nesse último período
+         (segmento, salvo se for geográfico e houver produto)...
+      3. ...exceto se o escolhido cobrir menos de 60% dos períodos que o outro
+         cobre: a Coca-Cola tem produto só desde 2022 e segmentos desde 2016.
+      4. Geografia só quando não há segmento nem produto no último período (a
+         Netflix e a ABNB só reportam regiões): fica geografia em todos os anos,
+         nunca às fatias.
+    """
+    if not periodos:
+        return None
+    def tem_dados(k):
+        return any(periodos[k].get(e) for e in AXES)
+    # Anuais com dados; se nenhum tiver (todos caíram no eixos_coerentes), os
+    # trimestrais — senão a empresa perdia o gráfico com trimestres válidos.
+    base = [k for k in periodos if k[0] == "ANNUAL" and tem_dados(k)] or \
+           [k for k in periodos if tem_dados(k)]
+    base.sort(key=lambda k: str(k[1]))
+    com_dados = base
+    if not com_dados:
+        return None
+    ultimo = periodos[com_dados[-1]]
+    cobertura = {e: sum(1 for k in base if periodos[k].get(e)) for e in AXES}
+
+    candidatos = [e for e in _EIXOS_NEGOCIO if ultimo.get(e)]
+    if not candidatos:
+        return "geography" if ultimo.get("geography") else None
+    if len(candidatos) == 1:
+        return candidatos[0]
+    preferido = pick_primary({e: ultimo[e] for e in _EIXOS_NEGOCIO})
+    eixo = "segment" if preferido is ultimo["segment"] else "product"
+    outro = "product" if eixo == "segment" else "segment"
+    if cobertura[eixo] < 0.6 * cobertura[outro]:
+        return outro
+    return eixo
+
+
+def snapshot_filing(filing) -> dict | None:
+    """Os factos de RECEITA de um filing (com e sem dimensões), os rótulos dos
+    membros, os domínios dos eixos e os totais do calculation linkbase — tudo o
+    que a repartição precisa, num dicionário pequeno que vai para a cache.
+
+    Separar a LEITURA (lenta: descarrega e processa o XBRL inteiro) do CÁLCULO
+    deixa mudar a lógica das partições e recalcular 10 anos de 530 empresas
+    sem voltar a pedir nada à SEC.
+    """
+    xbrl = filing.xbrl()
+    if xbrl is None:
+        return None
+    df = xbrl.query().with_dimensions().to_dataframe()
+    if df is None or len(df) == 0:
+        return None
+    dim_cols = [c for c in df.columns if c.startswith("dim_")]
+    if not dim_cols:
+        return None
+    df = df[df["numeric_value"].notna()]
+    if "period_start" not in df.columns:
+        return None
+    df = df[df["period_start"].notna() & df["period_end"].notna()]
+    calc = sorted(_total_concepts_from_calculation(xbrl))
+    calc_set = set(calc)
+    df = df[df["concept"].map(lambda c: _is_revenue_concept(c) or _is_total_revenue_concept(c)
+                              or _norm(c) in calc_set)]
+    if len(df) == 0:
+        return None
+    moedas = df["currency"].value_counts() if "currency" in df.columns else None
+    linhas, membros = [], set()
+    for _, r in df.iterrows():
+        dims = {c: str(r[c]) for c in dim_cols if r[c] is not None and str(r[c]) not in ("", "nan", "None")}
+        membros.update(_norm(v) for v in dims.values())
+        linhas.append({"c": r["concept"], "s": str(r["period_start"])[:10], "e": str(r["period_end"])[:10],
+                       "v": float(r["numeric_value"]), "m": r.get("currency") if "currency" in df.columns else None,
+                       "d": dims})
+    dominios = {}
+    for axis_id, axis in (xbrl.axes or {}).items():
+        dom = (xbrl.domains or {}).get(axis.domain_id) if axis.domain_id else None
+        if dom is not None:
+            dominios[f"dim_{axis_id}"] = sorted({_norm(m) for m in (dom.members or [])})
+    return {"linhas": linhas, "rotulos": _rotulos_do_xbrl(xbrl, membros), "dominios": dominios,
+            "calc": calc, "moedas": {str(k): int(v) for k, v in moedas.items()} if moedas is not None else {},
+            "filhos": _hierarquia_membros(xbrl, membros)}
+
+
+def _hierarquia_membros(xbrl, membros) -> dict:
+    """{membro: [membros-filho]} lido da apresentação do filing, só entre membros
+    que aparecem nos factos de receita.
+
+    Sem isto não há como separar as FOLHAS dos subtotais quando a empresa os põe
+    todos no mesmo eixo: a BMS etiqueta cada medicamento E "Growth brands",
+    "Legacy brands", "Net product sales" e "Gross sales" — tudo junto soma 234
+    mil M contra 48 mil M de receita, e a repartição era rejeitada inteira. A
+    Intel faz o mesmo com "Intel Products" ⊃ CCG + DCAI.
+    """
+    out = {}
+    for tree in (getattr(xbrl, "presentation_trees", None) or {}).values():
+        for nid, node in (getattr(tree, "all_nodes", None) or {}).items():
+            pai = _norm(nid)
+            if pai not in membros:
+                continue
+            filhos = [_norm(c) for c in (node.children or []) if _norm(c) in membros and _norm(c) != pai]
+            if filhos:
+                out.setdefault(pai, [])
+                out[pai] += [f for f in filhos if f not in out[pai]]
+    return out
+
+
 def extract_segments_from_filing(filing):
+    """Compatibilidade: lê o filing e calcula logo as partições."""
+    snap = snapshot_filing(filing)
+    return segments_from_snapshot(snap) if snap else ({}, None)
+
+
+def rotulos_mais_recentes(snaps) -> dict:
+    """{membro: rótulos} com o nome que a empresa MAIS USA para ele (empate: o
+    mais recente).
+
+    O membro XBRL é estável, o texto não: a Pfizer chama ao mesmo
+    pfe:ComirnatyMember "Comirnaty Direct Sales and Alliance Revenues" no 10-K
+    de 2022 e "Comirnaty" depois. Rotular cada ano com o nome do seu filing
+    partia a série no gráfico em duas. O mais usado e não o mais recente: a
+    Delta passou o rótulo do mesmo membro a "Air traffic liability" (de uma
+    tabela de balanço) nos dois últimos 10-K, depois de sete anos de "Air
+    traffic". `snaps` vem do mais antigo para o mais recente."""
+    from collections import Counter
+    vistos: dict = {}
+    for i, s in enumerate(snaps):
+        for mid, lab in ((s or {}).get("rotulos") or {}).items():
+            if lab and (lab.get("terse") or lab.get("plain")):
+                vistos.setdefault(mid, []).append((i, lab))
+    out = {}
+    for mid, lista in vistos.items():
+        conta = Counter(_member_label({mid: lab}, mid) for _, lab in lista)
+        out[mid] = max(lista, key=lambda x: (conta[_member_label({mid: x[1]}, mid)], x[0]))[1]
+    return out
+
+
+def _rotulos_sem_colisao(proprios: dict, globais: dict | None) -> dict:
+    """Os rótulos do filing, trocados pelo nome mais recente só nos membros da
+    PRÓPRIA empresa e só quando isso não junta dois membros num nome. Os
+    membros-padrão (country:US, us-gaap:...) partilham o rótulo por todas as
+    tabelas do filing — a Prudential passava "International" a "United Kingdom
+    insurance pooled funds". E a Southwest chama hoje "Other" ao que já foi
+    "Freight": dois membros com o mesmo nome no mesmo ano perdiam um."""
+    if not globais:
+        return proprios
+    out = dict(proprios)
+    for mid, lab in globais.items():
+        if mid in proprios and not mid.startswith(_NS_PADRAO):
+            out[mid] = lab
+    nomes = {}
+    for mid in proprios:
+        nomes.setdefault(_member_label(out, mid), []).append(mid)
+    for mids in nomes.values():
+        if len(mids) > 1 and len({_member_label(proprios, m) for m in mids}) > 1:
+            for m in mids:
+                out[m] = proprios[m]
+    return out
+
+
+def segments_from_snapshot(snap: dict, receitas: dict | None = None, rotulos_globais: dict | None = None,
+                           hier_primeiro: bool = True):
     """Devolve ({(period_type, period_end): {axis_name: {segmento: valor}}}, moeda).
 
     A moeda é a do filing (SEK na Ericsson, DKK na Novo Nordisk, GBP na Diageo),
     NÃO USD. Quem chama tem de converter antes de gravar, porque a coluna
     `revenue` da BD já está em USD — ver apply_fx_to_segments em main().
     """
-    xbrl = filing.xbrl()
-    if xbrl is None:
+    import pandas as pd
+    rows = []
+    for l in snap["linhas"]:
+        rows.append({"concept": l["c"], "period_start": l["s"], "period_end": l["e"],
+                     "numeric_value": l["v"], "currency": l.get("m"), **l["d"]})
+    df = pd.DataFrame(rows)
+    if len(df) == 0:
         return {}, None
-
-    df = xbrl.query().with_dimensions().to_dataframe()
-    if df is None or len(df) == 0:
-        return {}, None
-
-    dim_cols = [c for c in df.columns if c.startswith("dim_")]
-    if not dim_cols:
-        return {}, None
+    dim_cols = sorted({k for l in snap["linhas"] for k in l["d"]})
+    for c in dim_cols:
+        if c not in df.columns:
+            df[c] = None
+    df[dim_cols] = df[dim_cols].astype(object).where(df[dim_cols].notna(), None)
+    rotulos = _rotulos_sem_colisao(snap["rotulos"], rotulos_globais)
 
     # Só factos de duração (receita é fluxo, não saldo) e numéricos.
     df = df[df["numeric_value"].notna()]
@@ -604,13 +1170,10 @@ def extract_segments_from_filing(filing):
         return {}, None
 
     # Membros-folha legítimos por eixo, lidos do domínio do XBRL.
-    domain_members = {}
-    for axis_id, axis in (xbrl.axes or {}).items():
-        dom = (xbrl.domains or {}).get(axis.domain_id) if axis.domain_id else None
-        if dom is not None:
-            domain_members[f"dim_{axis_id}"] = {_norm(m) for m in (dom.members or [])}
+    domain_members = {k: set(v) for k, v in snap["dominios"].items()}
 
-    calc_totals = None  # calculado à cabeça só se a lista estrita falhar
+    calc_totals = set(snap["calc"])
+    filhos = snap.get("filhos") or {}
     out = {}
     for (pstart, pend), grp in df.groupby(["period_start", "period_end"]):
         try:
@@ -626,7 +1189,7 @@ def extract_segments_from_filing(filing):
         # trimestrais apesar de os publicarem no 10-Q. É a MESMA janela que o
         # is_quarterly_duration do ingest_fundamentals já usa (:716); tê-las
         # diferentes fazia a linha existir na BD sem o segmento nunca lhe chegar.
-        if 80 <= days <= 100:
+        if 80 <= days <= 119:   # Q1 de 16 semanas (KR) — mesma janela do ingest_fundamentals
             ptype = "QUARTERLY"
         elif 340 <= days <= 380:
             ptype = "ANNUAL"
@@ -638,8 +1201,6 @@ def extract_segments_from_filing(filing):
         undim = undim_all[undim_all["concept"].map(_is_total_revenue_concept)]
         if len(undim) == 0:
             # Recurso: conceito de total declarado pela empresa no calc linkbase.
-            if calc_totals is None:
-                calc_totals = _total_concepts_from_calculation(xbrl)
             if calc_totals:
                 undim = undim_all[undim_all["concept"].map(lambda c: _norm(c) in calc_totals)]
         if len(undim) == 0:
@@ -660,6 +1221,14 @@ def extract_segments_from_filing(filing):
         # não é "a repartição do banco" — é uma fatia estreita a fingir que é o
         # todo. A AstraZeneca (55,6 de 58,7 mM = 95%) continua a passar.
         totais = [t for t in totais if t >= 0.5 * totais[0]]
+        # Com a receita GRAVADA conhecida (filings em USD), testa-se primeiro o total
+        # mais perto dela: a Republic Services publica a repartição BRUTA (Revenues
+        # 19,03 mM, antes de eliminar vendas entre segmentos) e a EXTERNA (receita de
+        # contratos 16,59 mM = a consolidada). Começar pelo maior dava a bruta, que
+        # depois não fecha com a receita e o ano ficava sem repartição.
+        rev = (receitas or {}).get((ptype, str(pend)[:10])) if filing_currency == "USD" else None
+        if rev:
+            totais.sort(key=lambda t: abs(t - rev))
         total = totais[0]
 
         by_axis = {}
@@ -667,8 +1236,8 @@ def extract_segments_from_filing(filing):
             found = None
             for axis_col in axis_cols:
                 for cand_total in totais:
-                    part = _partition_for_axis(xbrl, grp, axis_col, dim_cols,
-                                               domain_members, cand_total)
+                    part = _partition_for_axis(rotulos, grp, axis_col, dim_cols,
+                                               domain_members, cand_total, filhos, hier_primeiro)
                     if part:
                         found = part
                         break
@@ -713,14 +1282,93 @@ def apply_fx_to_segments(by_axis: dict, currency: str, period_end) -> dict:
     }
 
 
+def _juntar_filings(snaps, receitas, rotulos, hier_primeiro, info):
+    """Calcula as partições de cada filing (do mais antigo para o mais recente,
+    para que o mais recente sobreponha) e junta-as, já em USD."""
+    merged = {}
+    for snap in snaps:
+        try:
+            got, fcur = segments_from_snapshot(snap, receitas, rotulos, hier_primeiro) if snap else ({}, None)
+        except Exception as e:
+            info["avisos"].append(f"erro no cálculo {e!r}")
+            continue
+        for k, v in got.items():
+            # (period_type, period_end) → converter já aqui, para que o
+            # merge entre filings de moedas diferentes (um 10-K em USD e
+            # um 20-F em SEK) nunca misture bases.
+            try:
+                v = apply_fx_to_segments(v, fcur, k[1])
+            except Exception as e:
+                # Falha de FX NÃO pode gravar em moeda crua — foi assim
+                # que a GSK ficou meses em GBP. Salta o período.
+                info["avisos"].append(f"FX {fcur}→USD falhou em {k[1]}: {e!r}")
+                info["fx_falhou"] += 1
+                continue
+            merged.setdefault(k, {}).update(v)
+    return merged
+
+
+def continuidade(coerentes: dict, eixo) -> tuple:
+    """(anos com gráfico, quanto as séries se mantêm de um ano para o outro).
+
+    A segunda parte é a média, entre anos seguidos, da fração de segmentos em
+    comum (Jaccard). Uma série que muda de nomes a meio — a Medtronic 2024 com
+    "Other, Including Diabetes" no lugar de "Diabetes" — perde pontos."""
+    if not eixo:
+        return (0, 0.0)
+    for tipo in ("ANNUAL", "QUARTERLY"):
+        anos = sorted((k for k in coerentes if k[0] == tipo and (coerentes[k] or {}).get(eixo)),
+                      key=lambda k: str(k[1]))
+        if anos:
+            break
+    if not anos:
+        return (0, 0.0)
+    pares = list(zip(anos, anos[1:]))
+    j = [len(set(coerentes[a][eixo]) & set(coerentes[b][eixo])) / len(set(coerentes[a][eixo]) | set(coerentes[b][eixo]))
+         for a, b in pares]
+    return (len(anos), round(sum(j) / len(j), 6) if j else 1.0)
+
+
+def calcular_empresa(snaps: list, receitas: dict):
+    """Partições de todos os períodos da empresa, já filtradas e com o eixo
+    escolhido: (coerentes, eixo, info).
+
+    A hierarquia dos membros (28/11) resolve empresas que antes ficavam sem
+    repartição (BMS, AbbVie), mas preferi-la sempre mudava a escolha em
+    algumas que já estavam bem (Medtronic 2024). Calcula-se das duas maneiras
+    — hierarquia primeiro, ou só como recurso — e fica a que dá mais anos com
+    gráfico e, depois, a série mais contínua. Empate: só como recurso, que é o
+    comportamento de antes."""
+    rotulos = rotulos_mais_recentes(snaps)
+    versoes = []
+    for hier_primeiro in (False, True):
+        info = {"avisos": [], "fx_falhou": 0, "trocas": 0, "hier_primeiro": hier_primeiro}
+        merged = _juntar_filings(snaps, receitas, rotulos, hier_primeiro, info)
+        # Depois de juntar TODOS os filings da empresa (só aqui se vê a
+        # série completa e, com ela, as grafias que mudaram ao longo dos anos).
+        info["trocas"] = canonicalize_labels(merged)
+        # A partição reconcilia dentro do FILING, mas a receita da nossa BD pode
+        # ser outro conceito. Nos bancos é: o XBRL reparte só as comissões e a
+        # BD guarda a receita com margem financeira incluída — a Citizens
+        # Financial ficava com 227 M de segmentos contra 1.750 M de receita
+        # (13%). Verificar contra o valor REALMENTE gravado.
+        coerentes = {k: eixos_coerentes(v, receitas.get(k)) for k, v in merged.items()}
+        eixo = eixo_da_empresa(coerentes)
+        versoes.append((continuidade(coerentes, eixo), hier_primeiro, coerentes, eixo, info))
+    melhor = max(versoes, key=lambda v: (v[0], not v[1]))
+    _, _, coerentes, eixo, info = melhor
+    return coerentes, eixo, info
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tickers", help="lista separada por vírgulas; omitir = todas")
     ap.add_argument("--limit-companies", type=int, default=0)
-    ap.add_argument("--tenks", type=int, default=3,
+    # 10 anos: com a cache por filing, só a 1.ª passagem paga o histórico todo.
+    ap.add_argument("--tenks", type=int, default=11,
                     help="quantos 10-K buscar (cada um traz ~3 anos de anuais)")
-    ap.add_argument("--tenqs", type=int, default=8, help="quantos 10-Q buscar")
-    ap.add_argument("--twentyfs", type=int, default=3,
+    ap.add_argument("--tenqs", type=int, default=40, help="quantos 10-Q buscar")
+    ap.add_argument("--twentyfs", type=int, default=11,
                     help="quantos 20-F buscar — emitentes estrangeiros (ASML, SAP, "
                          "SHEL, UBS...) não entregam 10-K e ficavam sem segmentos")
     ap.add_argument("--dry-run", action="store_true", help="não escreve na BD")
@@ -730,7 +1378,13 @@ def main():
     ap.add_argument("--sleep", type=float, default=0.2)
     ap.add_argument("--cache-limit-gb", type=float, default=3.0,
                     help="purga a cache do edgartools acima deste tamanho")
+    # O GitHub mata a tarefa às 6 h e aí os passos seguintes (guardar a cache,
+    # derivar o Q4) não correm. Com um limite próprio o script pára a tempo e
+    # a corrida seguinte continua pela cache, sem repetir o que já leu.
+    ap.add_argument("--max-minutes", type=float, default=0,
+                    help="pára de pegar em empresas novas ao fim de N minutos (0 = sem limite)")
     args = ap.parse_args()
+    inicio = time.monotonic()
 
     conn = psycopg2.connect(DIRECT_URL)
     cur = conn.cursor()
@@ -754,6 +1408,12 @@ def main():
     seguidas_sem_filings = 0
 
     for i, (company_id, ticker, cik) in enumerate(companies, 1):
+        if args.max_minutes and (time.monotonic() - inicio) / 60 >= args.max_minutes:
+            print(f"\nLimite de {args.max_minutes:g} min atingido: paro em {ticker} "
+                  f"({i - 1}/{total_co} feitas). A próxima corrida continua pela cache.",
+                  flush=True)
+            stats["por_fazer"] = total_co - i + 1
+            break
         try:
             co = edgar.Company(int(cik))
             filings = []
@@ -788,45 +1448,58 @@ def main():
             # descontinuada — a versão antiga somava 14,7 mM contra uma receita
             # reapresentada de 10,4 mM. Preferir "quem tem mais segmentos"
             # escolhia justamente a versão errada.
+            # Receita GRAVADA por período (USD): ordena os totais candidatos de cada
+            # filing — ver segments_from_snapshot(receitas=...).
+            cur.execute('SELECT "periodType"::text, "periodEnd"::date, revenue FROM fundamentals '
+                        'WHERE "companyId" = %s AND revenue IS NOT NULL', (company_id,))
+            receitas = {(pt, str(pe)[:10]): float(rv) for pt, pe, rv in cur.fetchall()}
+
             def _fdate(f):
                 return str(getattr(f, "filing_date", "") or getattr(f, "period_of_report", "") or "")
 
+            cache = _cache_ler(cik)
+            novos = 0
             merged = {}
+            snaps = []
             for f in sorted(filings, key=_fdate):
-                try:
-                    got, fcur = extract_segments_from_filing(f)
-                except Exception as e:
-                    print(f"    {ticker} {getattr(f,'form','?')}: erro {e!r}", flush=True)
-                    continue
-                for k, v in got.items():
-                    # (period_type, period_end) → converter já aqui, para que o
-                    # merge entre filings de moedas diferentes (um 10-K em USD e
-                    # um 20-F em SEK) nunca misture bases.
+                acc = str(getattr(f, "accession_no", "") or getattr(f, "accession_number", ""))
+                if acc and acc in cache:
+                    snap = cache[acc]["snap"]
+                else:
                     try:
-                        v = apply_fx_to_segments(v, fcur, k[1])
+                        snap = snapshot_filing(f)
                     except Exception as e:
-                        # Falha de FX NÃO pode gravar em moeda crua — foi assim
-                        # que a GSK ficou meses em GBP. Salta o período.
-                        print(f"    {ticker}: FX {fcur}→USD falhou em {k[1]}: {e!r}", flush=True)
-                        stats["fx_falhou"] += 1
+                        # erro NÃO entra na cache: tenta-se outra vez na próxima corrida
+                        print(f"    {ticker} {getattr(f,'form','?')}: erro {e!r}", flush=True)
                         continue
-                    merged.setdefault(k, {}).update(v)
-                time.sleep(args.sleep)
+                    if acc:
+                        cache[acc] = {"data": _fdate(f), "snap": snap}
+                        novos += 1
+                    time.sleep(args.sleep)
+                snaps.append((f, snap))
+            if novos:
+                _cache_gravar(cik, cache)
+                stats["filings_novos"] += novos
+            stats["filings_da_cache"] += len(filings) - novos
 
-            # Depois de juntar TODOS os filings da empresa (só aqui se vê a
-            # série completa e, com ela, as grafias que mudaram ao longo dos
-            # anos).
-            trocas = canonicalize_labels(merged)
-            if trocas:
-                stats["rotulos_unificados"] += trocas
-                print(f"    {ticker}: {trocas} rótulos unificados (grafia mudou entre filings)", flush=True)
+            coerentes, eixo, info = calcular_empresa([s for _, s in snaps], receitas)
+            stats["fx_falhou"] += info["fx_falhou"]
+            for aviso in info["avisos"]:
+                print(f"    {ticker}: {aviso}", flush=True)
+            if info["trocas"]:
+                stats["rotulos_unificados"] += info["trocas"]
+                print(f"    {ticker}: {info['trocas']} rótulos unificados (grafia mudou entre filings)", flush=True)
+            if info["hier_primeiro"]:
+                stats["hierarquia_primeiro"] += 1  # a série ficou mais contínua com a hierarquia à cabeça
 
-            if not merged:
+            if not coerentes:
                 print(f"[{i}/{total_co}] {ticker}: 0 períodos que reconciliem", flush=True)
                 stats["sem_segmentos"] += 1
                 continue
-
+            merged = coerentes
             written = 0
+            if args.dry_run or eixo != "segment":
+                print(f"    {ticker}: eixo do gráfico de segmentos = {eixo}", flush=True)
             if not args.dry_run:
                 if args.wipe_first:
                     cur.execute(
@@ -834,35 +1507,28 @@ def main():
                         '"revenueSegmentsByAxis" = NULL WHERE "companyId" = %s',
                         (company_id,),
                     )
-                for (ptype, pend), by_axis in merged.items():
-                    primary = pick_primary(by_axis)
-                    if not primary:
+                for (ptype, pend), by_axis in coerentes.items():
+                    if not by_axis:
+                        stats["cobertura_insuficiente"] += 1
+                        cur.execute(
+                            'UPDATE fundamentals SET "revenueSegments" = NULL, "revenueSegmentsByAxis" = NULL '
+                            'WHERE "companyId" = %s AND "periodType" = %s::"period_type" '
+                            'AND "periodEnd"::date = %s::date',
+                            (company_id, ptype, pend),
+                        )
                         continue
-                    # A partição reconcilia dentro do FILING, mas a receita da
-                    # nossa BD pode ser outro conceito. Nos bancos é: o XBRL
-                    # reparte só as comissões e a BD guarda a receita com margem
-                    # financeira incluída — a Citizens Financial ficava com
-                    # 227 M de segmentos contra 1.750 M de receita (13%). Um
-                    # gráfico assim não é a repartição do banco, é uma fatia
-                    # estreita a fingir que é o todo. Verificar contra o valor
-                    # REALMENTE gravado, que é o que o utilizador vê ao lado.
-                    cur.execute(
-                        'SELECT revenue FROM fundamentals WHERE "companyId" = %s '
-                        'AND "periodType" = %s::"period_type" AND "periodEnd"::date = %s::date',
-                        (company_id, ptype, pend),
-                    )
-                    _row = cur.fetchone()
-                    _rev = float(_row[0]) if _row and _row[0] else None
-                    if _rev and _rev > 0:
-                        if sum(primary.values()) < 0.5 * _rev:
-                            stats["cobertura_insuficiente"] += 1
-                            continue
+                    # Período sem o eixo da empresa: fica sem barra no gráfico
+                    # de segmentos (um buraco é verdade; outro eixo era mentira),
+                    # mas os eixos que tem continuam gravados — a geografia
+                    # desse ano ainda serve o gráfico circular.
+                    primary = by_axis.get(eixo) if eixo else None
                     cur.execute(
                         'UPDATE fundamentals SET "revenueSegments" = %s, '
                         '"revenueSegmentsByAxis" = %s '
                         'WHERE "companyId" = %s AND "periodType" = %s::"period_type" '
                         'AND "periodEnd"::date = %s::date',
-                        (json.dumps(primary), json.dumps(by_axis), company_id, ptype, pend),
+                        (json.dumps(primary) if primary else None, json.dumps(by_axis),
+                         company_id, ptype, pend),
                     )
                     written += cur.rowcount
                 conn.commit()

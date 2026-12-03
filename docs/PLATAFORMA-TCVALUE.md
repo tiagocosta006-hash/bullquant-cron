@@ -130,8 +130,7 @@ Aplicar o ficheiro [`prisma/sql/2026-12-02_membro_conteudos.sql`](../prisma/sql/
 
 ## 8. Checklist de deploy
 
-1. Abrir o **SQL Editor do Supabase** (produção) e executar o conteúdo de `prisma/sql/2026-12-02_membro_conteudos.sql` (**não** correr `prisma db push` nem `prisma migrate`).
-   - ⚠️ A **carteira** (`carteira_posicoes`, `carteira_movimentos` e os enums, commits 82ce7a2…b02526f deste ramo) também ainda não está em produção e **não tem SQL guardado**: gerar o SQL só dessas tabelas com `prisma migrate diff --from-url <produção> --to-schema-datamodel prisma/schema.prisma --script`, **rever à mão e tirar qualquer `DROP`**, e aplicar no mesmo passo.
+1. Abrir o **SQL Editor do Supabase** (produção) e executar **só** `prisma/sql/2026-12-03_plataforma_tcvalue.sql` (carteira + membros + séries + `publico`, numa transação; testado contra o schema do main). Substitui os três `2026-12-02*_membro_*.sql`. **Não** correr `prisma db push` nem `prisma migrate`.
 2. Confirmar as variáveis de ambiente em produção: definir `DISCORD_MEMBROS_WEBHOOK` (opcional; sem ela usa `DISCORD_CARTEIRA_PRIVADO_WEBHOOK`) e garantir que `DEV_UNLOCK_PRO` não está ativo.
 3. Fazer build/deploy do ramo `feat/carteira-tiago` (o `prisma generate` deve refletir `MembroConteudo` e o `next.config.ts` atualiza o CSP).
 4. Validar no browser: `/membros` abre com o layout escuro TCValue, o menu da BullValue mostra **TCValue Group**, e `/carteira` redireciona para `/membros/carteira`.

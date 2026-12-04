@@ -20,7 +20,6 @@ import {
   Zap,
   TrendingUp,
   Newspaper,
-  Clapperboard,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn, userInitials } from "@/lib/utils";
@@ -37,6 +36,31 @@ import { usePathname } from '@/i18n/routing';
  * completo: nomes inteiros · curto: "MIC" em vez de "Portefólio MIC" ·
  * apertado: curto, links mais justos e a pesquisa só com a lupa · icones.
  */
+type IconeNav = React.ComponentType<{ className?: string; strokeWidth?: number }>;
+
+/**
+ * Símbolo "TC" do TC Value Group como ícone: máscara CSS sobre a cor do texto,
+ * por isso segue o tema e o estado ativo como os ícones lucide.
+ */
+function SimboloTC({ className }: { className?: string; strokeWidth?: number }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-block shrink-0 bg-current", className)}
+      style={{
+        maskImage: "url(/membros/marca/tcvalue-simbolo.png)",
+        WebkitMaskImage: "url(/membros/marca/tcvalue-simbolo.png)",
+        maskSize: "contain",
+        WebkitMaskSize: "contain",
+        maskRepeat: "no-repeat",
+        WebkitMaskRepeat: "no-repeat",
+        maskPosition: "center",
+        WebkitMaskPosition: "center",
+      }}
+    />
+  );
+}
+
 type Modo = "completo" | "curto" | "apertado" | "icones";
 /** Do mais rico para o mais compacto: o primeiro que couber ganha. */
 const MODOS: Modo[] = ["completo", "curto", "apertado", "icones"];
@@ -89,11 +113,9 @@ export function TopNav({
   const [menuOpen, setMenuOpen] = useState(false);
   const isMac = useIsMac();
 
-  const primary: { href: string; icon: typeof Briefcase; label: string; short?: string }[] = [
+  const primary: { href: string; icon: IconeNav; label: string; short?: string }[] = [
     { href: "/dashboard", icon: LayoutDashboard, label: t("dashboard") },
     { href: "/explore", icon: SearchCode, label: t("explore") },
-    { href: "/membros", icon: Clapperboard, label: t("membros"), short: t("membrosShort") },
-    { href: "/mic", icon: Briefcase, label: t("mic"), short: t("micShort") },
     // /portfolio e /macro fora do menu para já (pedido do Costa). As páginas
     // continuam a responder por URL — é só o menu que não as anuncia.
     { href: "/watchlist", icon: Star, label: t("watchlist") },
@@ -102,6 +124,9 @@ export function TopNav({
     // calculadoras em destaque
     { href: "/dcf", icon: Calculator, label: t("dcfShort") },
     { href: "/compound", icon: TrendingUp, label: t("compound") },
+    // No fim, as duas "casas" à parte: o grupo do Tiago (com o símbolo TC) e o MIC.
+    { href: "/membros", icon: SimboloTC, label: t("membros"), short: t("membrosShort") },
+    { href: "/mic", icon: Briefcase, label: t("mic"), short: t("micShort") },
   ];
   const overflow = [
     { href: "/settings", icon: Settings, label: tHeader("settingsTitle") },

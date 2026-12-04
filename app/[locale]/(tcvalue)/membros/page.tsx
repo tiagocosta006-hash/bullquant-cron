@@ -20,9 +20,9 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic"
 
 /**
- * Início da área de membros, em estilo streaming:
- * destaque grande (o mais recente) → Novidades → uma fila por série →
- * Análises de empresas → Vídeos → a Carteira.
+ * Início da área de membros, em estilo streaming, sem repetir conteúdos:
+ * destaque (o mais recente) → Começa aqui → Novidades → as séries →
+ * análises ainda não mostradas → a Carteira.
  */
 export default async function MembrosPage({ searchParams }: { searchParams: Promise<{ bemvindo?: string }> }) {
   const [user, locale, t, { bemvindo }] = await Promise.all([getUser(), getLocale(), getTranslations("membros"), searchParams])
@@ -32,8 +32,17 @@ export default async function MembrosPage({ searchParams }: { searchParams: Prom
   const tapada = taparCarteira(carteira)
   const dataCurta = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
 
+  // Cada conteúdo aparece UMA vez nesta página: cada fila só leva o que ainda
+  // não foi mostrado acima. O resto está em Conteúdos e nas páginas das séries.
+  const vistos = new Set<string>()
+  const novos = <T extends { id: string }>(lista: T[], max: number) => {
+    const r = lista.filter((c) => !vistos.has(c.id)).slice(0, max)
+    r.forEach((c) => vistos.add(c.id))
+    return r
+  }
+
   const destaque = todos[0]
-  const novidades = todos.slice(0, 12)
+  if (destaque) vistos.add(destaque.id)
   // Episódios de cada série, pela ordem da série (Ep. 0, 1, 2…).
   const porSerie = series.map((s) => {
     const eps = todos
@@ -41,10 +50,11 @@ export default async function MembrosPage({ searchParams }: { searchParams: Prom
       .sort((a, b) => (a.episodio ?? 999) - (b.episodio ?? 999) || a.publicadoEm.localeCompare(b.publicadoEm))
     return { s, eps, capa: s.capaUrl ?? (eps[0] ? capaDe(eps[0], "sd") : null) }
   })
-  const podcasts = todos.filter((c) => c.tipo === "PODCAST")
-  const doCanal = todos.filter((c) => c.publico)
-  const documentos = todos.filter((c) => c.tipo === "ANALISE" || c.tipo === "DOSSIE")
-  const videos = todos.filter((c) => c.tipo === "VIDEO")
+  // A primeira série (ordem 0, "Começa aqui") é a porta de entrada de quem chega.
+  const entrada = porSerie.find(({ eps }) => eps.length > 0)
+  const comecar = entrada ? novos(entrada.eps, 12) : []
+  const novidades = novos(todos, 10)
+  const documentos = novos(todos.filter((c) => c.tipo === "ANALISE" || c.tipo === "DOSSIE"), 15)
   const card = (c: (typeof todos)[number]) => <ConteudoCard key={c.id} c={c} locale={locale} logo={c.ticker ? logos[c.ticker] : null} />
 
   return (
@@ -71,11 +81,15 @@ export default async function MembrosPage({ searchParams }: { searchParams: Prom
 
       {!acesso.membro && <MembrosFechado locale={locale} sessao={acesso.sessao} soPro={acesso.soPro} regresso="/membros" />}
 
-      {novidades.length > 1 && <Fila titulo={t("filas.novidades")}>{novidades.map(card)}</Fila>}
+      {entrada && comecar.length > 0 && (
+        <Fila titulo={entrada.s.titulo} acao={<VerTodos href={`/membros/series/${entrada.s.slug}`} texto={t("verSerie")} />}>
+          {comecar.map(card)}
+        </Fila>
+      )}
 
-      {doCanal.length > 0 && (
-        <Fila titulo={t("filas.canal")} acao={<VerTodos href="https://www.youtube.com/@TiagoCostaValue" texto={t("abrirCanal")} />}>
-          {doCanal.slice(0, 15).map(card)}
+      {novidades.length > 0 && (
+        <Fila titulo={t("filas.novidades")} acao={<VerTodos href="/membros/conteudos" texto={t("verTodos")} />}>
+          {novidades.map(card)}
         </Fila>
       )}
 
@@ -87,29 +101,9 @@ export default async function MembrosPage({ searchParams }: { searchParams: Prom
         </Fila>
       )}
 
-      {podcasts.length > 0 && (
-        <Fila titulo={t("filas.podcasts")} acao={<VerTodos href="/membros/podcasts" texto={t("verTodos")} />}>
-          {podcasts.slice(0, 15).map(card)}
-        </Fila>
-      )}
-
       {documentos.length > 0 && (
-        <Fila titulo={t("filas.analises")} acao={<VerTodos href="/membros/analises" texto={t("verTodos")} />}>
-          {documentos.slice(0, 15).map(card)}
-        </Fila>
-      )}
-
-      {porSerie
-        .filter(({ eps }) => eps.length > 0)
-        .map(({ s, eps }) => (
-          <Fila key={s.id} titulo={s.titulo} acao={<VerTodos href={`/membros/series/${s.slug}`} texto={t("verSerie")} />}>
-            {eps.map(card)}
-          </Fila>
-        ))}
-
-      {videos.length > 0 && (
-        <Fila titulo={t("filas.videos")} acao={<VerTodos href="/membros/videos" texto={t("verTodos")} />}>
-          {videos.slice(0, 15).map(card)}
+        <Fila titulo={t("filas.analises")} acao={<VerTodos href="/membros/conteudos?tipo=analises" texto={t("verTodos")} />}>
+          {documentos.map(card)}
         </Fila>
       )}
 

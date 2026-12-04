@@ -32,7 +32,7 @@ export default async function TCValueLayout({ children }: { children: React.Reac
   return (
     // .dark liga as variantes dark: dos componentes; .tcvalue troca a paleta.
     <div className="dark tcvalue relative min-h-screen overflow-x-clip">
-      <TCValueHeader iniciais={iniciais} sessao={!!user} admin={isPulseAdmin(user?.email)} siteTiago={SITE_TIAGO} />
+      <TCValueHeader iniciais={iniciais} sessao={!!user} admin={isPulseAdmin(user?.email)} />
       <main className="mx-auto w-full max-w-[1400px] px-4 pb-16 pt-28 md:px-8 md:pt-24">{children}</main>
       <footer className="border-t border-white/5">
         <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-8 text-sm text-muted-foreground md:px-8">

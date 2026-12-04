@@ -3002,6 +3002,31 @@
         "podcasts": "Podcasts",
         "analises": "Análises"
       }
+    },
+    "quiz": {
+      "kicker": "Ebook · Quiz",
+      "titulo": "Quiz do ebook",
+      "subtitulo": "Um módulo por capítulo de \"As minhas regras para escolher empresas\". Responde, vê a explicação e confirma o que ficou.",
+      "abrirEbook": "Abrir o ebook",
+      "progresso": "{feitos} de {total} módulos feitos",
+      "nPerguntas": "{n} perguntas",
+      "feito": "{certas}/{total}",
+      "capitulo": "Capítulo {n}",
+      "pergunta": "Pergunta {n} de {total}",
+      "certo": "Certo.",
+      "errado": "Não é bem assim.",
+      "noEbook": "No ebook (cap. {cap}):",
+      "seguinte": "Seguinte",
+      "verResultado": "Ver resultado",
+      "resultado": "Resultado",
+      "perfeito": "Tudo certo. Este capítulo ficou.",
+      "quaseLa": "Vale a pena reler o capítulo e tentar outra vez.",
+      "repetir": "Repetir",
+      "proximoModulo": "Próximo: {titulo}",
+      "verModulos": "Ver os módulos",
+      "aviso": "Conteúdo educativo. Não é aconselhamento financeiro nem recomendação de investimento.",
+      "cta": "Testa o que aprendeste",
+      "ctaTexto": "Quiz com {n} módulos, um por capítulo do ebook."
     }
   },
   "membrosAdmin": {

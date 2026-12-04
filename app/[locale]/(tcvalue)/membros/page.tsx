@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server"
-import { ArrowRight, PieChart } from "lucide-react"
+import { ArrowRight, ListChecks, PieChart } from "lucide-react"
 import { Link } from "@/i18n/routing"
 import { getUser } from "@/lib/supabase/server"
 import { acessoMembros } from "@/lib/membros/acesso"
@@ -10,6 +10,7 @@ import { ConteudoCard } from "@/components/membros/ConteudoCard"
 import { Destaque } from "@/components/membros/Destaque"
 import { Fila } from "@/components/membros/Fila"
 import { SerieCard } from "@/components/membros/SerieCard"
+import { MODULOS_QUIZ } from "@/lib/membros/quizEbook"
 
 export async function generateMetadata() {
   const t = await getTranslations("membros")
@@ -106,6 +107,20 @@ export default async function MembrosPage({ searchParams }: { searchParams: Prom
           {documentos.map(card)}
         </Fila>
       )}
+
+      <Link
+        href="/membros/quiz"
+        className="group flex items-center gap-4 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-5 transition-colors hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <ListChecks className="size-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">{t("quiz.titulo")}</h2>
+          <p className="text-sm text-muted-foreground">{t("quiz.ctaTexto", { n: MODULOS_QUIZ.length })}</p>
+        </div>
+        <ArrowRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      </Link>
 
       <Link
         href="/membros/carteira"

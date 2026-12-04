@@ -27,10 +27,10 @@ export function MobileDock() {
     { href: "/dashboard", icon: LayoutDashboard, label: t("dashboard") },
     { href: "/explore", icon: SearchCode, label: t("explore") },
     // /portfolio fora da navegação para já — ver TopNav.
-    { href: "/mic", icon: Briefcase, label: t("micShort") },
     { href: "/watchlist", icon: Star, label: t("watchlist") },
     { href: "/calendar", icon: CalendarDays, label: t("calendar") },
     { href: "/dcf", icon: Calculator, label: t("dcfShort") },
+    { href: "/mic", icon: Briefcase, label: t("micShort") },
   ];
 
   return (

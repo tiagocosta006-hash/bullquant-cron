@@ -108,13 +108,14 @@ export function CommandMenu({
     { href: "/explore", icon: SearchCode, label: t("explore") },
     { href: "/compare", icon: GitCompareArrows, label: t("compare") },
     // /portfolio fora da navegação para já — ver TopNav.
-    { href: "/membros", icon: Clapperboard, label: t("membros") },
-    { href: "/membros/carteira", icon: PieChart, label: t("carteira") },
-    { href: "/mic", icon: Briefcase, label: t("mic") },
     { href: "/watchlist", icon: Star, label: t("watchlist") },
     { href: "/calendar", icon: CalendarDays, label: t("calendar") },
     { href: "/news", icon: Newspaper, label: "Notícias" },
     { href: "/dcf", icon: Calculator, label: t("dcf") },
+    // No fim, como na barra: o grupo do Tiago e o MIC.
+    { href: "/membros", icon: Clapperboard, label: t("membros") },
+    { href: "/membros/carteira", icon: PieChart, label: t("carteira") },
+    { href: "/mic", icon: Briefcase, label: t("mic") },
   ];
 
   return (

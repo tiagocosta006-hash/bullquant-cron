@@ -3002,6 +3002,31 @@
         "podcasts": "Podcasts",
         "analises": "Analyses"
       }
+    },
+    "quiz": {
+      "kicker": "Ebook · Quiz",
+      "titulo": "Ebook quiz",
+      "subtitulo": "One module per chapter of the ebook (in Portuguese). Answer, read the explanation and check what stuck.",
+      "abrirEbook": "Open the ebook",
+      "progresso": "{feitos} of {total} modules done",
+      "nPerguntas": "{n} questions",
+      "feito": "{certas}/{total}",
+      "capitulo": "Chapter {n}",
+      "pergunta": "Question {n} of {total}",
+      "certo": "Correct.",
+      "errado": "Not quite.",
+      "noEbook": "In the ebook (ch. {cap}):",
+      "seguinte": "Next",
+      "verResultado": "See result",
+      "resultado": "Result",
+      "perfeito": "All correct. This chapter stuck.",
+      "quaseLa": "Worth rereading the chapter and trying again.",
+      "repetir": "Try again",
+      "proximoModulo": "Next: {titulo}",
+      "verModulos": "See the modules",
+      "aviso": "Educational content. Not financial advice or an investment recommendation.",
+      "cta": "Test what you learned",
+      "ctaTexto": "Quiz with {n} modules, one per ebook chapter."
     }
   },
   "membrosAdmin": {

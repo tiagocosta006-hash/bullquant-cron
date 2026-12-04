@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { getLocale, getTranslations } from "next-intl/server"
-import { ArrowLeft, ExternalLink, FileDown, Lock, PenLine, SkipForward } from "lucide-react"
+import { ArrowLeft, ArrowRight, ExternalLink, FileDown, ListChecks, Lock, PenLine, SkipForward } from "lucide-react"
 import { Link } from "@/i18n/routing"
 import { getUser } from "@/lib/supabase/server"
 import { acessoMembros } from "@/lib/membros/acesso"
@@ -9,6 +9,7 @@ import { MembrosFechado } from "@/components/membros/MembrosFechado"
 import { ConteudoCard } from "@/components/membros/ConteudoCard"
 import { TextoAnalise } from "@/components/membros/TextoAnalise"
 import { Fila } from "@/components/membros/Fila"
+import { MODULOS_QUIZ, QUIZ_CONTEUDO_ID } from "@/lib/membros/quizEbook"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -149,6 +150,21 @@ export default async function ConteudoPage({ params }: Params) {
                 </span>
                 <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </a>
+            )}
+            {c.id === QUIZ_CONTEUDO_ID && (
+              <Link
+                href="/membros/quiz"
+                className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 p-4 transition-colors hover:border-primary/60"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                  <ListChecks className="size-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{t("quiz.cta")}</span>
+                  <span className="block text-sm text-muted-foreground">{t("quiz.ctaTexto", { n: MODULOS_QUIZ.length })}</span>
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              </Link>
             )}
             {completo.corpo && (
               <div className="rounded-2xl border border-border bg-card p-5 sm:p-8">

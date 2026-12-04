@@ -1,13 +1,7 @@
-import { getTranslations } from "next-intl/server"
-import { ListaConteudos } from "@/components/membros/ListaConteudos"
+import { getLocale } from "next-intl/server"
+import { redirect } from "@/i18n/routing"
 
-export async function generateMetadata() {
-  const t = await getTranslations("membros")
-  return { title: t("analises.titulo"), description: t("analises.subtitulo") }
-}
-
-export const dynamic = "force-dynamic"
-
-export default function Page() {
-  return <ListaConteudos tipo="ANALISE" />
+/** Aba antiga: agora é um filtro da página Conteúdos (links antigos continuam a funcionar). */
+export default async function Page() {
+  redirect({ href: { pathname: "/membros/conteudos", query: { tipo: "analises" } }, locale: await getLocale() })
 }

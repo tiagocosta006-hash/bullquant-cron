@@ -32,7 +32,7 @@ export default async function ConteudoPage({ params }: Params) {
   const media = c.tipo === "VIDEO" || c.tipo === "PODCAST"
   const voltar = c.serie
     ? `/membros/series/${c.serie.slug}`
-    : c.tipo === "VIDEO" ? "/membros/videos" : c.tipo === "PODCAST" ? "/membros/podcasts" : "/membros/analises"
+    : `/membros/conteudos?tipo=${c.tipo === "VIDEO" ? "videos" : c.tipo === "PODCAST" ? "podcasts" : "analises"}`
   const rotuloVoltar = c.serie
     ? c.serie.titulo
     : t(c.tipo === "VIDEO" ? "videos.titulo" : c.tipo === "PODCAST" ? "podcasts.titulo" : "analises.titulo")

@@ -2,24 +2,22 @@
 
 import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
-import { ArrowUpRight, LogIn, PenLine } from "lucide-react"
+import { LogIn, PenLine } from "lucide-react"
 import { Link, usePathname } from "@/i18n/routing"
 
 /**
  * Cabeçalho da plataforma TCValue. Transparente no topo e sólido ao descer
- * (como num serviço de streaming). À direita, sempre: voltar à BullValue e ir
- * ao site do Tiago — o membro nunca fica "preso" aqui.
+ * (como num serviço de streaming). Só três abas (Início, Conteúdos, Carteira);
+ * à direita, voltar à BullValue. O site do Tiago está no rodapé.
  */
 export function TCValueHeader({
   iniciais,
   sessao,
   admin,
-  siteTiago,
 }: {
   iniciais: string | null
   sessao: boolean
   admin: boolean
-  siteTiago: string
 }) {
   const t = useTranslations("tcvalue")
   const pathname = usePathname()
@@ -34,9 +32,7 @@ export function TCValueHeader({
 
   const nav = [
     { href: "/membros", label: t("nav.inicio"), ativo: pathname === "/membros" || pathname.startsWith("/membros/series") },
-    { href: "/membros/videos", label: t("nav.videos"), ativo: pathname.startsWith("/membros/videos") },
-    { href: "/membros/podcasts", label: t("nav.podcasts"), ativo: pathname.startsWith("/membros/podcasts") },
-    { href: "/membros/analises", label: t("nav.analises"), ativo: pathname.startsWith("/membros/analises") },
+    { href: "/membros/conteudos", label: t("nav.conteudos"), ativo: pathname.startsWith("/membros/conteudos") },
     { href: "/membros/carteira", label: t("nav.carteira"), ativo: pathname.startsWith("/membros/carteira") },
   ] as const
 
@@ -87,13 +83,6 @@ export function TCValueHeader({
             <img src="/brand/logo.svg" alt="" className="size-4" />
             <span className="hidden sm:inline">BullValue</span>
           </Link>
-          <a
-            href={siteTiago}
-            className="hidden items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex"
-          >
-            {t("siteTiago")}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
           {sessao ? (
             <Link
               href="/settings"

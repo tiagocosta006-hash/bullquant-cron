@@ -2932,11 +2932,8 @@
     "filas": {
       "novidades": "New",
       "analises": "Company analyses and dossiers",
-      "videos": "Videos and lives",
-      "mais": "More to watch",
       "series": "Our series",
-      "podcasts": "Podcasts",
-      "canal": "Free on the YouTube channel"
+      "mais": "More to watch"
     },
     "carteira": {
       "titulo": "My portfolio",
@@ -2993,7 +2990,19 @@
       "vazio": "No podcasts yet."
     },
     "voltarInicio": "Home",
-    "abrirCanal": "Open the channel"
+    "abrirCanal": "Open the channel",
+    "conteudos": {
+      "titulo": "Content",
+      "subtitulo": "Everything in the group: videos, lives, podcasts, analyses and dossiers.",
+      "vazio": "Nothing here yet.",
+      "filtrosAria": "Filter by type",
+      "filtros": {
+        "todos": "All",
+        "videos": "Videos",
+        "podcasts": "Podcasts",
+        "analises": "Analyses"
+      }
+    }
   },
   "membrosAdmin": {
     "title": "Publish for members",
@@ -3128,10 +3137,8 @@
     "nav": {
       "aria": "TCValue platform",
       "inicio": "Home",
-      "videos": "Videos",
-      "analises": "Analyses",
       "carteira": "Portfolio",
-      "podcasts": "Podcasts"
+      "conteudos": "Content"
     },
     "publicar": "Publish",
     "siteTiago": "Tiago's site",

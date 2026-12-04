@@ -2932,11 +2932,8 @@
     "filas": {
       "novidades": "Novidades",
       "analises": "Análises e dossiês de empresas",
-      "videos": "Vídeos e lives",
-      "mais": "Mais para ver",
       "series": "As nossas séries",
-      "podcasts": "Podcasts",
-      "canal": "Grátis no canal do YouTube"
+      "mais": "Mais para ver"
     },
     "carteira": {
       "titulo": "A minha carteira",
@@ -2993,7 +2990,19 @@
       "vazio": "Ainda não há podcasts."
     },
     "voltarInicio": "Início",
-    "abrirCanal": "Abrir o canal"
+    "abrirCanal": "Abrir o canal",
+    "conteudos": {
+      "titulo": "Conteúdos",
+      "subtitulo": "Tudo o que há no grupo: vídeos, lives, podcasts, análises e dossiês.",
+      "vazio": "Ainda não há nada aqui.",
+      "filtrosAria": "Filtrar por tipo",
+      "filtros": {
+        "todos": "Tudo",
+        "videos": "Vídeos",
+        "podcasts": "Podcasts",
+        "analises": "Análises"
+      }
+    }
   },
   "membrosAdmin": {
     "title": "Publicar para os membros",
@@ -3128,10 +3137,8 @@
     "nav": {
       "aria": "Plataforma TCValue",
       "inicio": "Início",
-      "videos": "Vídeos",
-      "analises": "Análises",
       "carteira": "Carteira",
-      "podcasts": "Podcasts"
+      "conteudos": "Conteúdos"
     },
     "publicar": "Publicar",
     "siteTiago": "Site do Tiago",

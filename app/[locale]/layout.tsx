@@ -100,6 +100,14 @@ export async function generateMetadata({
   return {
     metadataBase: new URL(BRAND.siteUrl),
     applicationName: BRAND.name,
+    // Instalável no iPhone sem App Store (Safari → "Adicionar ao ecrã
+    // principal"): abre em ecrã inteiro, com o nome curto por baixo do ícone.
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      title: "BullValue",
+      statusBarStyle: "default",
+    },
     title: {
       default: `${BRAND.name} — Análise Fundamental de Ações`,
       template: `%s · ${BRAND.name}`,
@@ -125,6 +133,11 @@ export async function generateMetadata({
       other: {
         "msvalidate.01": "21C2FF6F72DB70916C5EB5F19D885CF6",
       },
+    },
+    // O Next só emite "mobile-web-app-capable"; iOS anteriores ao 16.4 ainda
+    // leem a versão com prefixo para abrir em ecrã inteiro.
+    other: {
+      "apple-mobile-web-app-capable": "yes",
     },
     alternates: {
       canonical: canonicalUrl,

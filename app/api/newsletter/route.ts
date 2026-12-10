@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { emailValido, lerOrigem, pedirConsentimento } from "@/lib/marketing"
 import { sendNewsletterConfirmEmail } from "@/lib/resend"
+import { grantMicViewer } from "@/lib/mic/access"
 
 /**
  * POST /api/newsletter — pedido de inscrição em "A empresa da semana".
@@ -49,5 +50,8 @@ export async function POST(request: NextRequest) {
     console.error("[newsletter] falha ao registar pedido:", e)
     return NextResponse.json({ ok: false, error: "server" }, { status: 500 })
   }
+  // Quem se inscreve passa a poder navegar pela app sem conta (com o
+  // conteúdo pago bloqueado) — o mesmo cookie de leitor da página do MIC.
+  await grantMicViewer()
   return NextResponse.json({ ok: true })
 }

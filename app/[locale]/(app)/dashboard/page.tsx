@@ -1,7 +1,9 @@
-import { exigirPlanoProNaPagina } from "@/lib/api/planoPro"
 import { redirect } from 'next/navigation';
 import { getUser } from "@/lib/supabase/server";
 import { isDevUnlocked } from "@/lib/devAccess";
+import { prisma } from "@/lib/prisma";
+import { isMicViewer } from "@/lib/mic/access";
+import { ProGate } from "@/components/ui/ProGate";
 
 import {
   getCategoryCompaniesPage,
@@ -21,14 +23,18 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ tab?: string; sector?: string }>;
 }) {
-  await exigirPlanoProNaPagina()
   const user = await getUser();
+  const devUnlocked = isDevUnlocked();
 
-  // DEV_UNLOCK_PRO desbloqueia esta página em dev sem login real (ver
-  // lib/devAccess.ts); isDevUnlocked() é sempre false em produção.
-  if (!user && !isDevUnlocked()) {
-    redirect("/login");
+  // Sem conta só entra quem deixou o e-mail (cookie de leitor); os outros
+  // anónimos já foram mandados para /pricing pelo middleware.
+  if (!user && !devUnlocked && !(await isMicViewer())) {
+    redirect("/pricing");
   }
+  // Quem não paga (leitor ou conta sem plano) vê a página desfocada com o
+  // cadeado, como no Explorar, em vez de ser mandado para /pricing.
+  const dbUser = user ? await prisma.user.findUnique({ where: { id: user.id }, select: { plan: true } }) : null;
+  const isPro = dbUser?.plan === "PRO" || devUnlocked;
 
   const resolvedParams = await searchParams;
   // O `tab` é uma chave estável (marketCap, gainers, ...) — o label é traduzido no cliente.
@@ -43,7 +49,9 @@ export default async function DashboardPage({
   ]);
 
   return (
-    <>
+    <div className="relative min-h-[70vh]">
+      {!isPro && <ProGate isPro={false} isLoggedIn={!!user} />}
+      <div className={!isPro ? "pointer-events-none select-none" : ""}>
       {/* Fita de ações (a mesma da landing): cada ticker abre a página da
           empresa. Full-bleed de ponta a ponta do ECRÃ — o `main` do layout é
           `mx-auto max-w-7xl`, por isso não chega anular o padding: o
@@ -66,6 +74,7 @@ export default async function DashboardPage({
         initialCompanies={companies}
         initialHasMore={hasMore}
       />
-    </>
+      </div>
+    </div>
   );
 }

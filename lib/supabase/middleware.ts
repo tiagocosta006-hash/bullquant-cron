@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isDevUnlocked } from '@/lib/devAccess'
+import { leitorValido, VIEWER_COOKIE } from '@/lib/mic/leitorEdge'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -131,7 +132,13 @@ export async function updateSession(request: NextRequest) {
   // expulsar o anónimo daqui antes de a página sequer correr, deixando só a
   // /stock/AAPL inspecionável em desenvolvimento. isDevUnlocked() tem guard de
   // NODE_ENV: num build de produção é sempre false.
-  if (!user && isGuestOnlyRoute && !isDevUnlocked()) {
+  // Quem deixou o e-mail (cookie de leitor, ver lib/mic/access.ts) navega
+  // pela app como uma conta sem plano: as páginas abrem e o conteúdo pago
+  // aparece desfocado com o cadeado (ProGate). /analytics é admin e fica fora.
+  if (
+    !user && isGuestOnlyRoute && !isDevUnlocked() &&
+    !(!path.startsWith('/analytics') && await leitorValido(request.cookies.get(VIEWER_COOKIE)?.value))
+  ) {
     const url = request.nextUrl.clone()
     url.pathname = '/pricing'
     return NextResponse.redirect(url)

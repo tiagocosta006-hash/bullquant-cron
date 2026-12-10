@@ -71,8 +71,9 @@ export async function updateSession(request: NextRequest) {
   // dashboard, calendário…). Só as páginas PESSOAIS exigem sessão. Guardar
   // dados (posições, watchlist, cenários DCF) protege-se sempre na própria API
   // com 401 — isto é só o gate das PÁGINAS.
+  // O /mic deixou de estar aqui: sem conta, a página pede o e-mail e mostra a
+  // carteira em modo de leitura (ver app/[locale]/(app)/mic/page.tsx).
   const isPrivateRoute =
-    path === '/mic' ||
     path.startsWith('/portfolio') ||
     path.startsWith('/watchlist') ||
     path.startsWith('/settings')
@@ -93,8 +94,8 @@ export async function updateSession(request: NextRequest) {
   // falso e a regra fica exatamente como estava.
   if (!user && isPrivateRoute && !isDevUnlocked()) {
     const url = request.nextUrl.clone()
-    url.pathname = path === '/mic' && pathname === '/en/mic' ? '/en/login' : '/login'
-    url.searchParams.set('redirect', path === '/mic' && pathname === '/pt/mic' ? '/mic' : pathname)
+    url.pathname = '/login'
+    url.searchParams.set('redirect', pathname)
     return NextResponse.redirect(url)
   }
 

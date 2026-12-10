@@ -872,6 +872,13 @@
       "priceChanged": "The price moved against this order. Review the order with the new quote.",
       "orderConflict": "This reference is already linked to another order. Review a new order.",
       "unavailable": "Could not complete this request. Try again."
+    },
+    "gate": {
+      "title": "Follow the MIC portfolio",
+      "text": "The Minho Investment Club's virtual portfolio, with positions, trades and performance, updated live. Leave your email and see it now, no account needed.",
+      "button": "See the portfolio",
+      "consent": "By clicking «See the portfolio» you agree to receive MIC portfolio updates and Tiago Costa's analyses from BullValue by email. Leave with one click in any email. <privacy>Privacy</privacy>.",
+      "login": "Already have a BullValue account? <link>Sign in</link>."
     }
   },
   "sidebar": {

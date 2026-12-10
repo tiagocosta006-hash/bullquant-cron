@@ -15,6 +15,8 @@ import { prisma } from "@/lib/prisma"
  * (`newsletter.consent`). Mudar o texto = subir a versão.
  */
 export const CONSENT_VERSION = "empresa-da-semana-v1"
+/** Inscrição pela página do MIC: novidades da carteira do MIC e do Tiago Costa. */
+export const CONSENT_VERSION_MIC = "mic-tiago-v1"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -42,9 +44,17 @@ export async function pedirConsentimento(opcoes: {
   origem: string
   locale: string
   userId?: string | null
+  versao?: string
+  /**
+   * Inscrição numa só etapa (página do MIC): o consentimento expresso é o
+   * botão com o texto colado, e fica confirmada já, sem e-mail de confirmação.
+   * A lei (Lei 41/2004, art. 13.º-A) exige consentimento prévio e expresso,
+   * não a dupla confirmação; sair continua a ser um clique em qualquer e-mail.
+   */
+  confirmarJa?: boolean
 }): Promise<{ token: string; jaConfirmado: boolean }> {
   const email = opcoes.email.trim().toLowerCase()
-  const consentText = `${CONSENT_VERSION}:${opcoes.locale}`
+  const consentText = `${opcoes.versao ?? CONSENT_VERSION}:${opcoes.locale}`
   const atual = await prisma.marketingContact.findUnique({ where: { email } })
 
   if (atual && atual.confirmedAt && !atual.unsubscribedAt) {
@@ -58,7 +68,7 @@ export async function pedirConsentimento(opcoes: {
     source: opcoes.origem,
     consentText,
     consentAt: new Date(),
-    confirmedAt: null,
+    confirmedAt: opcoes.confirmarJa ? new Date() : null,
     unsubscribedAt: null,
     token: novoToken(),
     ...(opcoes.userId ? { userId: opcoes.userId } : {}),

@@ -1,10 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server"
 import { Briefcase, ChartNoAxesCombined, Wallet } from "lucide-react"
-import { redirect } from "@/i18n/routing"
 import { getUser } from "@/lib/supabase/server"
-import { isMicAnalyst, micConfigured, micDisplayName } from "@/lib/mic/access"
+import { isMicAnalyst, isMicViewer, micConfigured, micDisplayName } from "@/lib/mic/access"
 import { prisma } from "@/lib/prisma"
 import { MicAccess } from "@/components/mic/MicAccess"
+import { MicEmailGate } from "@/components/mic/MicEmailGate"
 import { readMicPortfolio } from "@/lib/mic/portfolio"
 import { MicDesk } from "@/components/mic/MicDesk"
 import { MicHistory } from "@/components/mic/MicHistory"
@@ -18,13 +18,25 @@ export async function generateMetadata() {
 
 export default async function MicPage() {
   const [user, locale, t] = await Promise.all([getUser(), getLocale(), getTranslations("mic")])
-  if (!user) {
-    return redirect({ href: { pathname: "/login", query: { redirect: locale === "en" ? "/en/mic" : "/mic" } }, locale })
+  // Sem conta: quem deixou o e-mail (cookie de leitor) vê a carteira em modo
+  // só de leitura; os outros veem a porta do e-mail. A área de analista
+  // continua a exigir conta BullValue + palavra-passe do MIC.
+  if (!user && !await isMicViewer()) {
+    const back = locale === "en" ? "/en/mic" : "/mic"
+    return (
+      <div className="space-y-6">
+        <header className="border-b border-border/60 pb-5">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("description")}</p>
+        </header>
+        <MicEmailGate loginHref={`${locale === "en" ? "/en" : ""}/login?redirect=${encodeURIComponent(back)}`} />
+      </div>
+    )
   }
 
-  const analyst = await isMicAnalyst(user.id)
-  const configured = micConfigured()
-  const accountName = micDisplayName(user)
+  const analyst = user ? await isMicAnalyst(user.id) : false
+  const configured = micConfigured() && !!user
+  const accountName = user ? micDisplayName(user) : ""
   const activity = analyst ? await prisma.micActivity.findMany({
     take: 25,
     orderBy: { id: "desc" },

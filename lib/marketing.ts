@@ -74,13 +74,19 @@ export async function pedirConsentimento(opcoes: {
   return { token: linha.token, jaConfirmado: false }
 }
 
-/** Confirma pelo token do e-mail. Devolve false se o token não existir. */
-export async function confirmarPorToken(token: string): Promise<boolean> {
+/**
+ * Confirma pelo token do e-mail. Devolve a origem da inscrição ("mic",
+ * "newsletter"…) para quem chama decidir para onde levar a pessoa, ou null
+ * se o token não existir.
+ */
+export async function confirmarPorToken(token: string): Promise<string | null> {
   const r = await prisma.marketingContact.updateMany({
     where: { token, unsubscribedAt: null },
     data: { confirmedAt: new Date() },
   })
-  return r.count > 0
+  if (r.count === 0) return null
+  const linha = await prisma.marketingContact.findUnique({ where: { token }, select: { source: true } })
+  return linha?.source ?? "site"
 }
 
 /**

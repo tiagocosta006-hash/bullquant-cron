@@ -912,7 +912,8 @@
     "carteira": "Carteira do Tiago",
     "carteiraShort": "Carteira",
     "membros": "TC Value Group",
-    "membrosShort": "Membros"
+    "membrosShort": "Membros",
+    "contactos": "Inscritos"
   },
   "login": {
     "title": "Entrar no BullValue",
@@ -3191,5 +3192,29 @@
     "reexpressao": "Valor reexpresso",
     "ia": "Correção identificada com IA e verificada no relatório oficial da empresa.",
     "verRelatorio": "Ver o relatório na SEC"
+  },
+  "contactosAdmin": {
+    "title": "Inscritos e visitas",
+    "subtitle": "Quem deixou o e-mail e quantas pessoas abriram a página do MIC. Só admins.",
+    "origem": "Origem",
+    "todas": "Todas",
+    "mic": "MIC",
+    "visitas7": "Pessoas no /mic (7 dias)",
+    "visitas30": "Pessoas no /mic (30 dias)",
+    "visitasHoje": "Pessoas no /mic (hoje)",
+    "inscritos": "Inscritos",
+    "ativos": "Ativos",
+    "sairam": "Saíram",
+    "notaVisitas": "Pessoas = sessões diferentes; inclui quem tem conta e não conta quem bloqueia rastreio (Do Not Track). O Discord não diz de onde vem o clique, por isso as visitas do Discord aparecem como diretas.",
+    "exportar": "Exportar CSV",
+    "email": "E-mail",
+    "data": "Data",
+    "estado": "Estado",
+    "estadoAtivo": "Ativo",
+    "estadoSaiu": "Saiu",
+    "estadoPorConfirmar": "Por confirmar",
+    "vazio": "Ainda ninguém se inscreveu por aqui.",
+    "mostrando": "A mostrar os {n} mais recentes.",
+    "porDia": "Pessoas no /mic por dia (14 dias)"
   }
 }

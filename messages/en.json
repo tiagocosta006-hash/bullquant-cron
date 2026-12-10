@@ -912,7 +912,8 @@
     "carteira": "Tiago's portfolio",
     "carteiraShort": "Portfolio",
     "membros": "TC Value Group",
-    "membrosShort": "Members"
+    "membrosShort": "Members",
+    "contactos": "Subscribers"
   },
   "login": {
     "title": "Sign in to BullValue",
@@ -3191,5 +3192,29 @@
     "reexpressao": "Restated value",
     "ia": "Correction identified with AI and verified against the company's official filing.",
     "verRelatorio": "View the filing on the SEC"
+  },
+  "contactosAdmin": {
+    "title": "Subscribers and visits",
+    "subtitle": "Who left their email and how many people opened the MIC page. Admins only.",
+    "origem": "Source",
+    "todas": "All",
+    "mic": "MIC",
+    "visitas7": "People on /mic (7 days)",
+    "visitas30": "People on /mic (30 days)",
+    "visitasHoje": "People on /mic (today)",
+    "inscritos": "Subscribers",
+    "ativos": "Active",
+    "sairam": "Unsubscribed",
+    "notaVisitas": "People = distinct sessions; includes signed-in users and excludes Do Not Track. Discord doesn't send where the click came from, so Discord visits show as direct.",
+    "exportar": "Export CSV",
+    "email": "Email",
+    "data": "Date",
+    "estado": "Status",
+    "estadoAtivo": "Active",
+    "estadoSaiu": "Unsubscribed",
+    "estadoPorConfirmar": "Unconfirmed",
+    "vazio": "Nobody has subscribed here yet.",
+    "mostrando": "Showing the {n} most recent.",
+    "porDia": "People on /mic per day (14 days)"
   }
 }

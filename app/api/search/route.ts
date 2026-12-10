@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { idsPorNomeSemAcentos, semAcentos } from '@/lib/pesquisaSemAcentos'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -15,6 +16,8 @@ export async function GET(request: Request) {
   }
 
   try {
+    // "hermes" → Hermès, "systemes" → Systèmes (ver lib/pesquisaSemAcentos.ts).
+    const idsSemAcentos = await idsPorNomeSemAcentos(query)
     const companies = await prisma.company.findMany({
       where: {
         // Sem o isActive, uma empresa retirada continuava a aparecer no
@@ -32,6 +35,7 @@ export async function GET(request: Request) {
         OR: [
           { ticker: { contains: query, mode: 'insensitive' } },
           { name: { contains: query, mode: 'insensitive' } },
+          ...(idsSemAcentos.length ? [{ id: { in: idsSemAcentos } }] : []),
         ],
       },
       // Pede-se mais do que se mostra e ordena-se por relevância: por ordem
@@ -51,7 +55,7 @@ export async function GET(request: Request) {
 
     const q = query.toUpperCase()
     const peso = (c: { ticker: string; name: string }) =>
-      c.ticker === q ? 0 : c.ticker.startsWith(q) ? 1 : c.name.toUpperCase().startsWith(q) ? 2 : c.ticker.includes(q) ? 3 : 4
+      c.ticker === q ? 0 : c.ticker.startsWith(q) ? 1 : semAcentos(c.name).startsWith(semAcentos(query)) ? 2 : c.ticker.includes(q) ? 3 : 4
     const ordenadas = companies
       .sort((a, b) => peso(a) - peso(b) || a.ticker.localeCompare(b.ticker))
       .slice(0, 5)

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { idsPorNomeSemAcentos } from "@/lib/pesquisaSemAcentos"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@prisma/client"
 import { exigirPro } from "@/lib/api/acessoPro"
@@ -74,8 +75,11 @@ export async function GET(request: Request) {
       )
     }
     if (q) {
+      // "hermes" → Hermès (ver lib/pesquisaSemAcentos.ts).
+      const idsSemAcentos = await idsPorNomeSemAcentos(q)
       and.push({
         OR: [
+          ...(idsSemAcentos.length ? [{ id: { in: idsSemAcentos } }] : []),
           { name: { contains: q, mode: "insensitive" } },
           { ticker: { contains: q, mode: "insensitive" } },
           { description: { contains: q, mode: "insensitive" } }

@@ -15,6 +15,8 @@ import { prisma } from "@/lib/prisma"
  * (`newsletter.consent`). Mudar o texto = subir a versão.
  */
 export const CONSENT_VERSION = "empresa-da-semana-v1"
+/** Inscrição pela página do MIC: novidades da carteira do MIC e do Tiago Costa. */
+export const CONSENT_VERSION_MIC = "mic-tiago-v1"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -42,9 +44,10 @@ export async function pedirConsentimento(opcoes: {
   origem: string
   locale: string
   userId?: string | null
+  versao?: string
 }): Promise<{ token: string; jaConfirmado: boolean }> {
   const email = opcoes.email.trim().toLowerCase()
-  const consentText = `${CONSENT_VERSION}:${opcoes.locale}`
+  const consentText = `${opcoes.versao ?? CONSENT_VERSION}:${opcoes.locale}`
   const atual = await prisma.marketingContact.findUnique({ where: { email } })
 
   if (atual && atual.confirmedAt && !atual.unsubscribedAt) {

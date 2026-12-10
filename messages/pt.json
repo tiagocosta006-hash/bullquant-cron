@@ -872,6 +872,13 @@
       "priceChanged": "O preço mudou contra a tua ordem. Revê a ordem com a nova cotação.",
       "orderConflict": "Esta referência já está associada a outra ordem. Revê uma nova ordem.",
       "unavailable": "Não foi possível concluir o pedido. Tenta novamente."
+    },
+    "gate": {
+      "title": "Acompanha a carteira do MIC",
+      "text": "A carteira virtual do Minho Investment Club, com as posições, as operações e o desempenho, atualizada ao vivo. Deixa o teu e-mail e vês já, sem criar conta.",
+      "button": "Ver a carteira",
+      "consent": "Ao carregar em «Ver a carteira» aceitas receber da BullValue, por e-mail, as novidades da carteira do MIC e as análises do Tiago Costa. Sais com um clique em qualquer e-mail. <privacy>Privacidade</privacy>.",
+      "login": "Já tens conta BullValue? <link>Entra aqui</link>."
     }
   },
   "sidebar": {

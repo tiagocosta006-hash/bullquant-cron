@@ -61,3 +61,38 @@ export async function prepareMicAccess(userId: string) {
 export async function clearMicAccess() {
   (await cookies()).delete(COOKIE)
 }
+
+/**
+ * Leitor sem conta: quem deixou o e-mail na página do MIC vê a carteira (só
+ * leitura) durante um ano. O cookie é só um prazo assinado — não guarda o
+ * e-mail. A chave deriva da palavra-passe do MIC com um prefixo próprio, por
+ * isso não serve para a área de analista.
+ */
+const VIEWER_COOKIE = "bv_mic_viewer"
+const VIEWER_TTL = 365 * 24 * 3600
+
+function viewerSignature(expiry: number) {
+  if (!micConfigured()) return null
+  return createHmac("sha256", `viewer:${process.env.MIC_SHARED_PASSWORD!}`).update(String(expiry)).digest("hex")
+}
+
+export async function isMicViewer() {
+  const token = (await cookies()).get(VIEWER_COOKIE)?.value
+  if (!token || !/^\d{10}\.[a-f0-9]{64}$/.test(token)) return false
+  const [rawExpiry, supplied] = token.split(".")
+  const expiry = Number(rawExpiry)
+  if (expiry <= Math.floor(Date.now() / 1000)) return false
+  const expected = viewerSignature(expiry)
+  return !!expected && timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(supplied, "hex"))
+}
+
+export async function grantMicViewer() {
+  const expiry = Math.floor(Date.now() / 1000) + VIEWER_TTL
+  const signed = viewerSignature(expiry)
+  if (!signed) return false
+  ;(await cookies()).set(VIEWER_COOKIE, `${expiry}.${signed}`, {
+    path: "/", httpOnly: true,
+    secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: VIEWER_TTL,
+  })
+  return true
+}

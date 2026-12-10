@@ -20,6 +20,7 @@ import {
   Zap,
   TrendingUp,
   Newspaper,
+  Mail,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn, userInitials } from "@/lib/utils";
@@ -131,6 +132,7 @@ export function TopNav({
   const overflow = [
     { href: "/settings", icon: Settings, label: tHeader("settingsTitle") },
     ...(isAdmin ? [{ href: "/analytics", icon: Activity, label: t("analytics") }] : []),
+    ...(isAdmin ? [{ href: "/admin/contactos", icon: Mail, label: t("contactos") }] : []),
   ];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);

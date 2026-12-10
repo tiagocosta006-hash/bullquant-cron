@@ -346,10 +346,9 @@ export const sendWithdrawalEmails = async (
  * Dupla confirmação de "A empresa da semana" (formulário público).
  * Sem nome: o formulário só pede o e-mail.
  */
-export const sendNewsletterConfirmEmail = async (email: string, confirmLink: string, locale: string, tipo: 'empresa' | 'mic' = 'empresa') => {
+export const sendNewsletterConfirmEmail = async (email: string, confirmLink: string, locale: string) => {
   if (!resend) return { data: null, error: { message: 'RESEND_API_KEY não configurada' } };
   const en = locale === 'en';
-  if (tipo === 'mic') return sendMicConfirmEmail(email, confirmLink, en);
   const subject = en ? 'Confirm your subscription — BullValue' : 'Confirma a tua inscrição — BullValue';
   const text = en
     ? `Confirm that you want to receive "Company of the week" from BullValue:\n\n${confirmLink}\n\nIf it wasn't you, ignore this email and nothing will be sent.`
@@ -376,39 +375,6 @@ export const sendNewsletterConfirmEmail = async (email: string, confirmLink: str
     return res;
   } catch (err: any) {
     console.error('[Resend] Exceção ao enviar confirmação da newsletter:', err);
-    return { data: null, error: { message: err?.message || 'Falha de rede ao contactar Resend' } };
-  }
-};
-
-/** Confirmação da inscrição feita na página do MIC (novidades do MIC e do Tiago Costa). */
-const sendMicConfirmEmail = async (email: string, confirmLink: string, en: boolean) => {
-  if (!resend) return { data: null, error: { message: 'RESEND_API_KEY não configurada' } };
-  const subject = en ? 'Confirm: MIC portfolio updates — BullValue' : 'Confirma: novidades da carteira do MIC — BullValue';
-  const text = en
-    ? `Confirm that you want to receive updates on the MIC portfolio and from Tiago Costa by email:\n\n${confirmLink}\n\nIf it wasn't you, ignore this email and nothing will be sent.`
-    : `Confirma que queres receber por e-mail as novidades da carteira do MIC e do Tiago Costa:\n\n${confirmLink}\n\nSe não foste tu, ignora este e-mail e não te enviamos nada.`;
-  try {
-    const res = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject,
-      text,
-      html: getEmailTemplate(en ? `
-        <h2>One click to confirm</h2>
-        <p>You'll get the MIC portfolio moves and Tiago Costa's analyses by email. You can leave whenever you want.</p>
-        <div style="text-align: center;"><a href="${confirmLink}" class="btn">Confirm</a></div>
-        <p style="margin-top: 24px; font-size: 14px;">If it wasn't you, ignore this email and nothing will be sent.</p>
-      ` : `
-        <h2>Falta um clique</h2>
-        <p>Recebes por e-mail as operações da carteira do MIC e as análises do Tiago Costa. Sais quando quiseres.</p>
-        <div style="text-align: center;"><a href="${confirmLink}" class="btn">Confirmar</a></div>
-        <p style="margin-top: 24px; font-size: 14px;">Se não foste tu, ignora este e-mail e não te enviamos nada.</p>
-      `),
-    });
-    if (res.error) console.error('[Resend] Erro ao enviar confirmação do MIC:', res.error);
-    return res;
-  } catch (err: any) {
-    console.error('[Resend] Exceção ao enviar confirmação do MIC:', err);
     return { data: null, error: { message: err?.message || 'Falha de rede ao contactar Resend' } };
   }
 };

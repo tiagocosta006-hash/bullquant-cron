@@ -45,6 +45,13 @@ export async function pedirConsentimento(opcoes: {
   locale: string
   userId?: string | null
   versao?: string
+  /**
+   * Inscrição numa só etapa (página do MIC): o consentimento expresso é o
+   * botão com o texto colado, e fica confirmada já, sem e-mail de confirmação.
+   * A lei (Lei 41/2004, art. 13.º-A) exige consentimento prévio e expresso,
+   * não a dupla confirmação; sair continua a ser um clique em qualquer e-mail.
+   */
+  confirmarJa?: boolean
 }): Promise<{ token: string; jaConfirmado: boolean }> {
   const email = opcoes.email.trim().toLowerCase()
   const consentText = `${opcoes.versao ?? CONSENT_VERSION}:${opcoes.locale}`
@@ -61,7 +68,7 @@ export async function pedirConsentimento(opcoes: {
     source: opcoes.origem,
     consentText,
     consentAt: new Date(),
-    confirmedAt: null,
+    confirmedAt: opcoes.confirmarJa ? new Date() : null,
     unsubscribedAt: null,
     token: novoToken(),
     ...(opcoes.userId ? { userId: opcoes.userId } : {}),
@@ -74,19 +81,13 @@ export async function pedirConsentimento(opcoes: {
   return { token: linha.token, jaConfirmado: false }
 }
 
-/**
- * Confirma pelo token do e-mail. Devolve a origem da inscrição ("mic",
- * "newsletter"…) para quem chama decidir para onde levar a pessoa, ou null
- * se o token não existir.
- */
-export async function confirmarPorToken(token: string): Promise<string | null> {
+/** Confirma pelo token do e-mail. Devolve false se o token não existir. */
+export async function confirmarPorToken(token: string): Promise<boolean> {
   const r = await prisma.marketingContact.updateMany({
     where: { token, unsubscribedAt: null },
     data: { confirmedAt: new Date() },
   })
-  if (r.count === 0) return null
-  const linha = await prisma.marketingContact.findUnique({ where: { token }, select: { source: true } })
-  return linha?.source ?? "site"
+  return r.count > 0
 }
 
 /**

@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { CONSENT_VERSION_MIC, emailValido, pedirConsentimento } from "@/lib/marketing"
-import { sendNewsletterConfirmEmail } from "@/lib/resend"
 import { grantMicViewer } from "@/lib/mic/access"
 
 /**
@@ -8,9 +7,9 @@ import { grantMicViewer } from "@/lib/mic/access"
  * MIC e passa a ver a carteira. Fica debaixo de /api/newsletter para herdar o
  * rate limit desse bucket no middleware.
  *
- * O consentimento segue as regras de lib/marketing.ts: texto ao lado do botão,
- * e só conta depois do clique no e-mail. O acesso à carteira é dado logo — o
- * cookie não depende da confirmação.
+ * Consentimento numa só etapa: texto colado ao botão, inscrição confirmada no
+ * momento (ver `confirmarJa` em lib/marketing.ts). O acesso à carteira é dado
+ * logo, por um cookie assinado.
  */
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>
@@ -31,18 +30,11 @@ export async function POST(request: NextRequest) {
 
   const locale = body.locale === "en" ? "en" : "pt"
   try {
-    const { token, jaConfirmado } = await pedirConsentimento({
-      email: body.email, origem: "mic", locale, versao: CONSENT_VERSION_MIC,
+    // Uma só etapa: o botão com o texto colado é o consentimento, e a
+    // inscrição fica confirmada já (sem e-mail de confirmação).
+    await pedirConsentimento({
+      email: body.email, origem: "mic", locale, versao: CONSENT_VERSION_MIC, confirmarJa: true,
     })
-    if (!jaConfirmado) {
-      const site = (process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin).replace(/\/$/, "")
-      await sendNewsletterConfirmEmail(
-        body.email.trim().toLowerCase(),
-        `${site}/api/newsletter/confirmar?t=${encodeURIComponent(token)}&l=${locale}`,
-        locale,
-        "mic",
-      )
-    }
   } catch (e) {
     console.error("[newsletter/mic] falha ao registar pedido:", e)
     return NextResponse.json({ ok: false, error: "server" }, { status: 500 })

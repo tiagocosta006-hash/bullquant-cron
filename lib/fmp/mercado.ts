@@ -14,6 +14,7 @@
 
 import { finnhubGet, simboloFinnhub } from "@/lib/finnhub";
 import { nasdaqGet, num, dataUs, simboloNasdaq } from "@/lib/fontes/nasdaq";
+import { cotacoesCnbc } from "@/lib/fontes/cnbc";
 
 /** Histórico diário muda uma vez por dia; uma hora de cache é folgada. */
 const REVALIDATE_HISTORICO = 3600;
@@ -64,7 +65,7 @@ export async function historico(ticker: string, desde?: Date): Promise<PontoPrec
       { assetclass: "stocks", fromdate: inicio.toISOString().slice(0, 10), todate: hoje, limit: "9999" },
       REVALIDATE_HISTORICO,
     ),
-    cotacaoFinnhub(ticker),
+    cotacaoFresca(ticker),
   ]);
   const serie: PontoPreco[] = [];
   for (const r of dados?.tradesTable?.rows ?? []) {
@@ -144,6 +145,35 @@ async function cotacaoFinnhub(ticker: string, revalidate = REVALIDATE_COTACAO): 
   };
 }
 
+/**
+ * A partir daqui uma cotação da Finnhub conta como atrasada. Entre o fecho (21h UTC)
+ * e a abertura seguinte (14h30 UTC) passam 17h30, por isso uma ação americana normal
+ * nunca chega cá num dia útil; as ADR de balcão (DASTY, HESAY) ficavam um dia inteiro
+ * no fecho da véspera (medido a 2026-12-10).
+ */
+const ATRASO_MAXIMO_S = 18 * 3600;
+
+/**
+ * Troca pelas da CNBC as cotações da Finnhub que estejam atrasadas, quando a CNBC
+ * tiver um negócio mais recente. Ao fim de semana a CNBC dá o mesmo fecho e fica a
+ * da Finnhub. Um só pedido (em cache) para todas as atrasadas.
+ */
+async function refrescar(lista: Cotacao[], revalidate = REVALIDATE_COTACAO): Promise<Cotacao[]> {
+  const agora = Date.now() / 1000;
+  const atrasadas = lista.filter((c) => !c.timestamp || agora - c.timestamp > ATRASO_MAXIMO_S);
+  if (atrasadas.length === 0) return lista;
+  const cnbc = await cotacoesCnbc(atrasadas.map((c) => c.ticker), revalidate);
+  return lista.map((c) => {
+    const nova = cnbc.get(c.ticker);
+    return nova && nova.timestamp > (c.timestamp ?? 0) ? { ...nova, marketCap: c.marketCap } : c;
+  });
+}
+
+async function cotacaoFresca(ticker: string, revalidate = REVALIDATE_COTACAO): Promise<Cotacao | null> {
+  const c = await cotacaoFinnhub(ticker, revalidate);
+  return c ? (await refrescar([c], revalidate))[0] : null;
+}
+
 type LinhaWatchlist = {
   symbol?: string;
   lastSalePrice?: string;
@@ -174,7 +204,8 @@ export async function cotacoes(tickers: string[], revalidate = REVALIDATE_COTACA
   // por isso só fica com os lotes grandes, onde a Finnhub (60/min) não chega.
   if (unicos.length <= LOTE_FINNHUB) {
     const qs = await Promise.all(unicos.map((t) => cotacaoFinnhub(t, revalidate)));
-    for (const c of qs) if (c) out.set(c.ticker, c);
+    const encontradas = qs.filter((c): c is Cotacao => c !== null);
+    for (const c of await refrescar(encontradas, revalidate)) out.set(c.ticker, c);
     if (out.size === unicos.length) return out;
   }
 
@@ -214,14 +245,15 @@ export async function cotacoes(tickers: string[], revalidate = REVALIDATE_COTACA
   const faltam = unicos.filter((t) => !out.has(t));
   if (faltam.length > 0 && faltam.length <= 10 && unicos.length > LOTE_FINNHUB) {
     const extra = await Promise.all(faltam.map((t) => cotacaoFinnhub(t, revalidate)));
-    for (const c of extra) if (c) out.set(c.ticker, c);
+    const encontradas = extra.filter((c): c is Cotacao => c !== null);
+    for (const c of await refrescar(encontradas, revalidate)) out.set(c.ticker, c);
   }
   return out;
 }
 
 /** Uma empresa: Finnhub (ao minuto); o Nasdaq só se a Finnhub falhar. */
 export async function cotacao(ticker: string): Promise<Cotacao | null> {
-  return (await cotacaoFinnhub(ticker)) ?? (await cotacoes([ticker])).get(ticker.toUpperCase()) ?? null;
+  return (await cotacaoFresca(ticker)) ?? (await cotacoes([ticker])).get(ticker.toUpperCase()) ?? null;
 }
 
 // ─── Notícias por empresa (Finnhub /company-news) ─────────────────────────
